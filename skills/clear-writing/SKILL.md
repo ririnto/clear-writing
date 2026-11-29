@@ -66,10 +66,10 @@ When choosing a form, match it to the relationship the reader needs to see.
 
 Use descriptive Markdown headings in hierarchy and reserve bold for emphasis within text.
 Keep list hierarchy explicit and longer interpretation outside tables.
-Write one prose sentence per Markdown source line, with one blank line between paragraphs and around headings, lists, tables, and fences.
+Outside tables, write one prose sentence per Markdown source line, with one blank line between paragraphs and around headings, lists, tables, and fences.
 Put one sentence in each table cell and move each additional sentence to a continuation row with the preceding cells blank.
 Write one sentence per list item.
-Keep separate sentences on separate lines without semicolons or fixed-width reflow.
+Outside tables, keep separate sentences on separate lines without semicolons or fixed-width reflow.
 Use repository formatting checks where applicable.
 
 ## Task-specific guidance
