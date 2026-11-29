@@ -110,23 +110,58 @@ function checkPackaging(root) {
     `Expected only ${skill}, found ${discovered.map((file) => path.relative(root, file)).sort().join(", ") || "none"}.`,
   );
 
-  const frontmatter = fs.readFileSync(expected, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+  const frontmatter = fs.readFileSync(expected, "utf8").replaceAll("\r\n", "\n")
+    .match(/^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/)?.groups.frontmatter;
   const names = frontmatter?.match(/^name[ \t]*:.*$/gm) ?? [];
   requireCondition(
     names.length === 1 && /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/.test(names[0]),
     `${skill}: expected frontmatter name ${name}.`,
   );
 
-  const descriptions = [...(frontmatter ?? "").matchAll(/^description[ \t]*:[ \t]*(.*)(?:\r?\n((?:[ \t]*\r?\n)*[ \t]+\S[^\r\n]*))?/gm)];
-  const inline = descriptions[0]?.[1].trim();
-  const continuation = descriptions[0]?.[2]?.trim();
-  const description = inline || continuation;
+  const descriptions = [...(frontmatter ?? "").matchAll(
+    /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gm,
+  )];
+  const { inline, continuation } = descriptions[0]?.groups ?? {};
+  const description = inline?.trim() || continuation?.trim();
   requireCondition(
     descriptions.length === 1 && description &&
       !/^(?:null|~|''|"")(?:[ \t]+#.*)?$/i.test(description) && !description.startsWith("#") &&
-      (!/^[|>]/.test(inline) || continuation),
+      (!/^[|>]/.test(inline.trim()) || continuation.trim()),
     `${skill}: expected a non-empty frontmatter description.`,
   );
+
+  const value = `${inline}\n${continuation}`;
+  const block = value.match(
+    /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/,
+  );
+  let content;
+  if (block) {
+    const { style, indicators, body } = block.groups;
+    const indent = indicators.match(/(?<width>[1-9])/)?.groups.width ??
+      body.match(/^(?<spaces> +)(?=[^ \n])/m)?.groups.spaces.length ?? 1;
+    content = body.replace(new RegExp(`^ {0,${indent - 1}}[^ \n][\\s\\S]*`, "m"), "")
+      .replace(new RegExp(`^ {1,${indent}}`, "gm"), "");
+    if (!indicators.includes("+")) {
+      content = content.replace(/\n+$/, indicators.includes("-") ? "" : "\n");
+    }
+    if (style === ">") {
+      content = content.replace(/^(?<line>[^ \t\n][^\n]*)\n(?=\n+[^ \t\n])/gm, "$<line>");
+    }
+  } else {
+    const flow = value.replace(/^[ \t\n]+|[ \t\n]+$/g, "");
+    const quoted = flow.match(/^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/);
+    if (quoted?.groups.double !== undefined) {
+      content = quoted.groups.double
+        .replace(/\\(?:U[\da-fA-F]{8}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[^\n])/g, ".")
+        .replace(/\\\n(?<blankLines>(?:[ \t]*\n)*)[ \t]*/g,
+          (_, _blankLines, _offset, _input, { blankLines }) => ".".repeat(blankLines.split("\n").length - 1));
+    } else {
+      content = quoted?.groups.single?.replaceAll("''", "'") ??
+        flow.replace(/(?:^|[ \t]+)#.*$/gm, "").replace(/[ \t\n]+$/, "");
+    }
+    content = content.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/(?<!\n)\n(?=\n)/g, "");
+  }
+  requireCondition([...content].length <= 1024, `${skill}: frontmatter description exceeds 1024 characters.`);
 
   return version;
 }

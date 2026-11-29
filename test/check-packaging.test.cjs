@@ -87,12 +87,27 @@ const cases = [
   ["rejects a blank skill description", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: '' # Empty\n---\n",
   }, 1, /expected a non-empty frontmatter description/],
+  ["accepts a plain skill description of 1024 characters", {
+    "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${"a".repeat(1024)}\n---\n`,
+  }, 0, /2026\.11\.27-1\./],
+  ["rejects a plain skill description of 1025 characters", {
+    "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${"a".repeat(1025)}\n---\n`,
+  }, 1, /frontmatter description exceeds 1024 characters/],
+  ["accepts a quoted skill description at the limit", {
+    "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: "${"🌱".repeat(1023)}\\x23" # Comment\n---\n`,
+  }, 0, /2026\.11\.27-1\./],
   ["accepts an indented skill description", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription:\n  A fixture.\n---\n",
   }, 0, /2026\.11\.27-1\./],
   ["accepts a folded skill description", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: >-\n  A fixture.\n---\n",
   }, 0, /2026\.11\.27-1\./],
+  ["accepts a folded skill description at the limit", {
+    "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: >-\n  ${"a".repeat(511)}\n  ${"b".repeat(512)}\n---\n`,
+  }, 0, /2026\.11\.27-1\./],
+  ["rejects a folded skill description over the limit", {
+    "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: >\n  ${"a".repeat(511)}\n  ${"b".repeat(512)}\n---\n`,
+  }, 1, /frontmatter description exceeds 1024 characters/],
   ["rejects a renamed skill", {
     "skills/clear-writing/SKILL.md": "---\nname: other\ndescription: A fixture.\n---\n",
   }, 1, /expected frontmatter name/],
