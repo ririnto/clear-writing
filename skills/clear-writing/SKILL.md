@@ -66,15 +66,17 @@ When choosing a form, match it to the relationship the reader needs to see.
 
 Use descriptive Markdown headings in hierarchy and reserve bold for emphasis within text.
 Keep list hierarchy explicit and longer interpretation outside tables.
-Write one prose sentence per Markdown source line, with one blank line between paragraphs and around headings, lists, tables, and fences.
-Keep separate sentences on separate lines without semicolons or fixed-width reflow.
+Outside tables, write one prose sentence per Markdown source line, with one blank line between paragraphs and around headings, lists, tables, and fences.
+Put one sentence in each table cell and move each additional sentence to a continuation row with the preceding cells blank.
+Write one sentence per list item.
+Outside tables, keep separate sentences on separate lines without semicolons or fixed-width reflow.
 Use repository formatting checks where applicable.
 
 ## Task-specific guidance
 
 - When drafting, revising, or reviewing agent prompts, skills, or project instructions, read [Agent instructions](references/agent-instructions.md).
 - For examples of completion reports and evidence-based recommendations, see [Response patterns](references/response-patterns.md).
-- For Alert, Mermaid, math, YAML, list continuation, or before-and-after table details, read [Formatting details](references/formatting-details.md).
+- For Alert, Mermaid, math, YAML, list, or table details, read [Formatting details](references/formatting-details.md).
 
 Before delivery, check the text against the requested output and the source.
 Keep that review internal unless the user asks for it.
