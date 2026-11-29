@@ -5,6 +5,7 @@
 - [Math](#math)
 - [Examples](#examples)
 - [Edit without changing scope](#edit-without-changing-scope)
+- [Table sentences](#table-sentences)
 - [Before-and-after tables](#before-and-after-tables)
 - [YAML source](#yaml-source)
 - [List spacing](#list-spacing)
@@ -69,30 +70,28 @@ Restart the service to apply the setting.
 
 ### List continuations
 
-Item 2 continues in the same paragraph.
-Item 3 has a separate paragraph within the same list item.
+Make each instruction a separate item.
+Use a child item when a sentence adds detail to a parent step.
 
 #### Source
 
 ```markdown
-1. Open the document
-2. Review the draft
-   Check the examples in the same pass
-3. Run the checks
-
-   Save the results with the draft
-4. Publish the update
+1. Open the document.
+2. Review the draft.
+   - Check the examples in the same pass.
+3. Run the checks.
+4. Save the results with the draft.
+5. Publish the update.
 ```
 
 #### Rendered
 
-1. Open the document
-2. Review the draft
-   Check the examples in the same pass
-3. Run the checks
-
-   Save the results with the draft
-4. Publish the update
+1. Open the document.
+2. Review the draft.
+   - Check the examples in the same pass.
+3. Run the checks.
+4. Save the results with the draft.
+5. Publish the update.
 
 ### GitHub Alert
 
@@ -160,6 +159,28 @@ These examples use `$...$` for inline math and `$$...$$` for display math.
 | Verify normal playback and segment looping. | - Verify normal playback |
 | | - Verify segment looping |
 
+## Table sentences
+
+Use phrases for labels and keep each sentence on its own Markdown source line.
+When a cell needs more than one sentence, put each additional sentence in the same column on a new row with the preceding cells blank.
+Use a continuation row whenever you would otherwise join sentences within a cell with `<br>`.
+
+### Source
+
+```markdown
+| Condition | Expected behavior | Evidence |
+| --- | --- | --- |
+| Cache refresh | One refresh per key | The requests shared a single refresh. |
+| | | The check covered four concurrent requests. |
+```
+
+### Rendered
+
+| Condition | Expected behavior | Evidence |
+| --- | --- | --- |
+| Cache refresh | One refresh per key | The requests shared a single refresh. |
+| | | The check covered four concurrent requests. |
+
 ## Before-and-after tables
 
 In before-and-after tables, align each source passage with its revision.
@@ -176,6 +197,7 @@ Preserve parsed values and literal or folded semantics, including frontmatter an
 
 ## List spacing
 
-Within a list item, put a continuation of the same paragraph on the next line, indented to the item content.
-Insert a blank line before an indented continuation only when it starts a separate paragraph in that item.
-By default, do not insert blank lines between list items or continuation lines.
+Keep each sentence on one source line in its own list item.
+Use a sibling item for another step or a child item for a detail about the parent.
+Indent child items to the content of the parent item.
+By default, keep list items adjacent without blank lines.
