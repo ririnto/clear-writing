@@ -161,7 +161,7 @@ These examples use `$...$` for inline math and `$$...$$` for display math.
 
 ## Table sentences
 
-Use phrases for labels and keep each sentence on its own Markdown source line.
+Use phrases for labels and put one sentence in each table cell that needs prose.
 When a cell needs more than one sentence, put each additional sentence in the same column on a new row with the preceding cells blank.
 Use a continuation row whenever you would otherwise join sentences within a cell with `<br>`.
 
@@ -170,7 +170,7 @@ Use a continuation row whenever you would otherwise join sentences within a cell
 ```markdown
 | Condition | Expected behavior | Evidence |
 | --- | --- | --- |
-| Cache refresh | One refresh per key | The requests shared a single refresh. |
+| Cache refresh | Each key gets one refresh. | The requests shared a single refresh. |
 | | | The check covered four concurrent requests. |
 ```
 
@@ -178,7 +178,7 @@ Use a continuation row whenever you would otherwise join sentences within a cell
 
 | Condition | Expected behavior | Evidence |
 | --- | --- | --- |
-| Cache refresh | One refresh per key | The requests shared a single refresh. |
+| Cache refresh | Each key gets one refresh. | The requests shared a single refresh. |
 | | | The check covered four concurrent requests. |
 
 ## Before-and-after tables
