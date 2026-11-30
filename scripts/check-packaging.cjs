@@ -168,6 +168,10 @@ function checkPackaging(root) {
       content = quoted?.groups.single?.replaceAll("''", "'") ??
         flow.replace(/(?:^|[ \t]+)#.*$/gm, "").replace(/[ \t\n]+$/, "");
     }
+    requireCondition(
+      quoted || !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:true|True|TRUE|false|False|FALSE|[+-]?[0-9]+)$/.test(content),
+      `${skill}: expected frontmatter description text, got a YAML boolean or decimal integer.`,
+    );
     content = content.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/(?<!\n)\n(?=\n)/g, "");
   }
   requireCondition([...content].length <= 1024, `${skill}: frontmatter description exceeds 1024 characters.`);
