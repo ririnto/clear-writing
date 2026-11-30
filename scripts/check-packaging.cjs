@@ -129,6 +129,10 @@ function checkPackaging(root) {
       (!/^[|>]/.test(inline.trim()) || continuation.trim()),
     `${skill}: expected a non-empty frontmatter description.`,
   );
+  requireCondition(
+    !/^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}\[/m.test(frontmatter),
+    `${skill}: expected frontmatter description text, got a YAML flow sequence.`,
+  );
 
   const value = `${inline}\n${continuation}`;
   const block = value.match(
