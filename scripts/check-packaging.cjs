@@ -172,6 +172,10 @@ function checkPackaging(root) {
       quoted || !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:true|True|TRUE|false|False|FALSE|[+-]?[0-9]+)$/.test(content),
       `${skill}: expected frontmatter description text, got a YAML boolean or decimal integer.`,
     );
+    requireCondition(
+      quoted || !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:[+-]?(?:(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?|\.(?:inf|Inf|INF))|\.(?:nan|NaN|NAN))$/.test(content),
+      `${skill}: expected frontmatter description text, got a YAML float.`,
+    );
     content = content.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/(?<!\n)\n(?=\n)/g, "");
   }
   requireCondition([...content].length <= 1024, `${skill}: frontmatter description exceeds 1024 characters.`);

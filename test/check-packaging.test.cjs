@@ -143,6 +143,24 @@ const cases = [
       /2026\.11\.27-1\./,
     ],
   ),
+  ...[
+    "1.5", "+.5", "-1.", "1e+3", "-2.5E-4 # Comment", "\n  1.5",
+    ".inf", "&fixture\n  -.Inf", "+.INF", ".nan", ".NaN", ".NAN",
+  ].map((value) => [
+    `rejects floating-point description ${JSON.stringify(value)}`,
+    { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
+    1,
+    /expected frontmatter description text, got a YAML float/,
+  ]),
+  ...[
+    '"1.5"', "'1.5'", "Use version 1.5.", "1.5 is supported.", "1.5#draft",
+    ".iNF", "+.nan", "!!str 1.5", ">-\n  1.5",
+  ].map((value) => [
+    `accepts floating-point description text ${JSON.stringify(value)}`,
+    { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
+    0,
+    /2026\.11\.27-1\./,
+  ]),
   ["accepts a plain skill description of 1024 characters", {
     "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${"a".repeat(1024)}\n---\n`,
   }, 0, /2026\.11\.27-1\./],
