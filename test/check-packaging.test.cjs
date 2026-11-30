@@ -11,6 +11,15 @@ const marketplace = { name: "clear-writing", plugins: [{ ...plugin, source: "./"
 const cases = [
   ["accepts aligned versions and one skill", {}, 0, /2026\.11\.27-1\./],
   ["accepts a multi-digit sequence", {}, 0, /2026\.11\.27-12\./, "2026.11.27-12"],
+  ["accepts a valid leap day", {}, 0, /2024\.02\.29-1\./, "2024.02.29-1"],
+  ["accepts the last day of April", {}, 0, /2026\.04\.30-12\./, "2026.04.30-12"],
+  ...["2026.02.29-1", "2026.04.31-1"].map((version) => [
+    `rejects nonexistent calendar date in ${version} even when versions match`,
+    {},
+    1,
+    /\.claude-plugin\/plugin\.json.*expected a real calendar date/,
+    version,
+  ]),
   ["accepts a zero-padded month and day", {}, 0, /2026\.01\.02-1\./, "2026.01.02-1"],
   ...["2026.11.27.01", "2026.11.27", "2026.11.27-01", "2026.11.27-1.2", "2026.11.27-0"].map(
     (version) => [
