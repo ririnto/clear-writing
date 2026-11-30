@@ -75,6 +75,11 @@ function checkPackaging(root) {
         /^[0-9]{4}\.(?:0[1-9]|1[0-2])\.(?:0[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/.test(manifest.version),
       `${manifestFile}: expected version in yyyy.MM.dd-seq format, got ${manifest.version}.`,
     );
+    const dateTime = `${manifest.version.slice(0, 10).replaceAll(".", "-")}T00:00:00.000Z`;
+    requireCondition(
+      new Date(dateTime).toJSON() === dateTime,
+      `${manifestFile}: expected a real calendar date in version ${manifest.version}.`,
+    );
     requireCondition(
       entry.version === manifest.version,
       `${marketplaceFile}: expected entry version ${manifest.version}, got ${entry.version}.`,
