@@ -96,6 +96,12 @@ const cases = [
   ["rejects a tagged and anchored flow sequence as a skill description", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: !!seq &fixture\n# Writing tasks\n  [Draft]\n---\n",
   }, 1, /expected frontmatter description text, got a YAML flow sequence/],
+  ["rejects an indented block sequence as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription:\n  - Draft\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML block sequence/],
+  ["rejects a tagged and anchored indentless block sequence as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: !!seq &fixture\n# Writing tasks\n- Draft\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML block sequence/],
   ["accepts a quoted skill description that looks like a flow sequence", {
     "skills/clear-writing/SKILL.md": '---\nname: clear-writing\ndescription: "[]"\n---\n',
   }, 0, /2026\.11\.27-1\./],
@@ -113,6 +119,12 @@ const cases = [
   }, 0, /2026\.11\.27-1\./],
   ["accepts a folded skill description", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: >-\n  [Draft, revise]\n---\n",
+  }, 0, /2026\.11\.27-1\./],
+  ["accepts a folded skill description containing a sequence marker", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: >-\n  - Draft\n---\n",
+  }, 0, /2026\.11\.27-1\./],
+  ["accepts a plain skill description starting with a dash and no space", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription:\n  -draft is an option.\n---\n",
   }, 0, /2026\.11\.27-1\./],
   ["accepts a folded skill description at the limit", {
     "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: >-\n  ${"a".repeat(511)}\n  ${"b".repeat(512)}\n---\n`,

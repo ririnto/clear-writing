@@ -122,16 +122,19 @@ function checkPackaging(root) {
     /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gm,
   )];
   const { inline, continuation } = descriptions[0]?.groups ?? {};
+  const sequenceMarker = frontmatter?.match(
+    /^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}(?<marker>\[|-(?=[ \t\n]))/m,
+  )?.groups.marker;
+  requireCondition(
+    !sequenceMarker,
+    `${skill}: expected frontmatter description text, got a YAML ${sequenceMarker === "[" ? "flow" : "block"} sequence.`,
+  );
   const description = inline?.trim() || continuation?.trim();
   requireCondition(
     descriptions.length === 1 && description &&
       !/^(?:null|~|''|"")(?:[ \t]+#.*)?$/i.test(description) && !description.startsWith("#") &&
       (!/^[|>]/.test(inline.trim()) || continuation.trim()),
     `${skill}: expected a non-empty frontmatter description.`,
-  );
-  requireCondition(
-    !/^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}\[/m.test(frontmatter),
-    `${skill}: expected frontmatter description text, got a YAML flow sequence.`,
   );
 
   const value = `${inline}\n${continuation}`;
