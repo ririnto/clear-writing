@@ -105,6 +105,30 @@ const cases = [
   ["accepts a quoted skill description that looks like a flow sequence", {
     "skills/clear-writing/SKILL.md": '---\nname: clear-writing\ndescription: "[]"\n---\n',
   }, 0, /2026\.11\.27-1\./],
+  ["rejects a flow mapping as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: {task: draft}\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML flow mapping/],
+  ["rejects a tagged and anchored flow mapping as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: !!map &fixture\n  {}\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML flow mapping/],
+  ["rejects a block mapping as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription:\n  task: draft\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML block mapping/],
+  ["rejects a block mapping with a quoted key as a skill description", {
+    "skills/clear-writing/SKILL.md": '---\nname: clear-writing\ndescription:\n  "task: name": draft\n---\n',
+  }, 1, /expected frontmatter description text, got a YAML block mapping/],
+  ["rejects a block mapping with an explicit key as a skill description", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription:\n  ? task\n  : draft\n---\n",
+  }, 1, /expected frontmatter description text, got a YAML block mapping/],
+  ["accepts a quoted skill description that looks like a flow mapping", {
+    "skills/clear-writing/SKILL.md": '---\nname: clear-writing\ndescription: "{task: draft}"\n---\n',
+  }, 0, /2026\.11\.27-1\./],
+  ["accepts a folded skill description that looks like a block mapping", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: >-\n  task: draft\n---\n",
+  }, 0, /2026\.11\.27-1\./],
+  ["accepts a plain skill description with colons in a URL and a comment", {
+    "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: See https://example.com # task: draft\n---\n",
+  }, 0, /2026\.11\.27-1\./],
   ["accepts a plain skill description of 1024 characters", {
     "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${"a".repeat(1024)}\n---\n`,
   }, 0, /2026\.11\.27-1\./],
