@@ -129,6 +129,20 @@ const cases = [
   ["accepts a plain skill description with colons in a URL and a comment", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: See https://example.com # task: draft\n---\n",
   }, 0, /2026\.11\.27-1\./],
+  ...["true", "42", "true # Comment", "42 # Comment", "\n  -042", "&fixture FALSE"].map((value) => [
+    `rejects non-string scalar description ${JSON.stringify(value)}`,
+    { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
+    1,
+    /expected frontmatter description text, got a YAML boolean or decimal integer/,
+  ]),
+  ...['"true"', "'42'", "true is a boolean.", "true\n  is a boolean.", ">-\n  true", "|-\n  42", "TrUe", "42#draft", "!!str true"].map(
+    (value) => [
+      `accepts scalar description text ${JSON.stringify(value)}`,
+      { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
+      0,
+      /2026\.11\.27-1\./,
+    ],
+  ),
   ["accepts a plain skill description of 1024 characters", {
     "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${"a".repeat(1024)}\n---\n`,
   }, 0, /2026\.11\.27-1\./],
