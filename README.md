@@ -148,14 +148,17 @@ Replace `/absolute/path/to/clear-writing` below with the checkout's absolute pat
 
 - **Claude Code:** Run `claude --plugin-dir /absolute/path/to/clear-writing`, then invoke `/clear-writing:clear-writing`.
 - **Copilot CLI:** Run `copilot plugin install /absolute/path/to/clear-writing`, start a new `copilot` session, then invoke `/clear-writing`.
-  Copilot CLI caches plugins installed from a local path.
-  After editing the checkout, rerun `copilot plugin install /absolute/path/to/clear-writing`.
-  Start a new `copilot` session to load your changes.
+  - Copilot CLI caches plugins installed from a local path.
+  - After editing the checkout, rerun `copilot plugin install /absolute/path/to/clear-writing`.
+  - Start a new `copilot` session to load your changes.
 - **Codex CLI:** Run `codex plugin marketplace add /absolute/path/to/clear-writing`, then `codex plugin add clear-writing@clear-writing`.
-  Start a new `codex` session and invoke `$clear-writing`.
+  - Start a new `codex` session and invoke `$clear-writing`.
 - **Cursor:** Copy `.cursor-plugin/` and `skills/` into `~/.cursor/plugins/local/clear-writing/`.
-  Run **Developer: Reload Window**, then type `/` in Agent chat and select **clear-writing**.
-  Managed workspaces must allow local plugin imports.
+  - Run **Developer: Reload Window**, then type `/` in Agent chat and select **clear-writing**.
+
+> [!IMPORTANT]
+>
+> Managed Cursor workspaces must allow local plugin imports.
 
 ## Check packaging
 
@@ -176,7 +179,7 @@ Give a direct follow-up instruction to refine the same draft:
 - Make the README focus on installation and everyday use.
 
 Name the target audience, language, and length whenever they affect the result.
-Read the [skill](skills/clear-writing/SKILL.md) for the core rules and links to task-specific examples.
+Read [Clear Writing](https://github.com/ririnto/clear-writing/blob/main/skills/clear-writing/SKILL.md) for the core rules and links to task-specific examples.
 
 ## Skill structure
 
