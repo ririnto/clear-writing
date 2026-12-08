@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "clear-writing",
-      "version": "2026.11.29-1",
+      "version": "2026.12.08-1",
       "source": "./",
       "description": "Write and revise clear, relevant responses with readable Markdown."
     }
