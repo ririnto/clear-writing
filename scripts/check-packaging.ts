@@ -33,22 +33,23 @@ function findSkills(directory: string): string[] {
   });
 }
 
-function checkPackaging(root: string): string {
-  const shadowingPaths = [
+function checkPackaging(directory = path.join(import.meta.dirname, "..")): string {
+  const root = path.resolve(directory);
+  for (const file of [
     "plugin.json",
     "marketplace.json",
     ".plugin/plugin.json",
     ".plugin/marketplace.json",
     ".github/plugin/plugin.json",
     ".github/plugin/marketplace.json",
-  ];
-  for (const file of shadowingPaths) {
+  ]) {
     requireCondition(
       !fs.lstatSync(path.join(root, file), { throwIfNoEntry: false }),
       `Remove ${file}. It can take precedence over the native package.`,
     );
   }
 
+  const skills = path.join(root, "skills");
   const versions = packages.map(([marketplaceFile, manifestFile, format]) => {
     const marketplace = readJson(path.join(root, marketplaceFile));
     requireCondition(marketplace?.name === name, `${marketplaceFile}: expected marketplace name ${name}.`);
@@ -67,8 +68,7 @@ function checkPackaging(root: string): string {
       `${marketplaceFile}: ${name} must point to the repository root as a local plugin.`,
     );
 
-    const pluginRoot = path.resolve(root, prefix, source);
-    const manifest = readJson(path.join(pluginRoot, manifestFile));
+    const manifest = readJson(path.join(root, manifestFile));
     requireCondition(manifest?.name === name, `${manifestFile}: expected plugin name ${name}.`);
     requireCondition(
       typeof manifest.version === "string" &&
@@ -92,7 +92,7 @@ function checkPackaging(root: string): string {
     const skillPaths = [manifest.skills, entry.skills].filter((value) => value !== undefined).flat();
     requireCondition(
       (!codex || typeof manifest.skills === "string") && skillPaths.every(
-        (value) => isLocalPath(value) && path.resolve(pluginRoot, value) === path.join(pluginRoot, "skills"),
+        (value) => isLocalPath(value) && path.resolve(root, value) === skills,
       ) && manifest.skills?.length !== 0 && entry.skills?.length !== 0,
       `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`,
     );
@@ -107,7 +107,6 @@ function checkPackaging(root: string): string {
     );
   }
 
-  const skills = path.join(root, "skills");
   const discovered = fs.existsSync(skills) ? findSkills(skills) : [];
   const expected = path.join(root, skill);
   requireCondition(
@@ -189,9 +188,7 @@ function checkPackaging(root: string): string {
 }
 
 try {
-  const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
-  const version = checkPackaging(root);
-  console.log(`Packaging check passed for ${name} ${version}.`);
+  console.log(`Packaging check passed for ${name} ${checkPackaging(process.argv[2])}.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
