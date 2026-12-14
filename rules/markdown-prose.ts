@@ -12,7 +12,7 @@ const opaqueInlineTypes = new Set([
   "image",
   "codeText",
   "literalAutolink",
-  "autolink"
+  "autolink",
 ]);
 const licenseNamePattern =
   /(?:^|[/\\])(?:licen[cs]e|copying)(?:[.-][^/\\]*)?$/iu;
@@ -25,7 +25,7 @@ export const skippedContainerTypes = new Set([
   "htmlFlow",
   "codeFenced",
   "codeIndented",
-  "htmlFlowData"
+  "htmlFlowData",
 ]);
 
 interface Segment {

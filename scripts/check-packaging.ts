@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -9,31 +10,212 @@ const packages = [
   [".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json"],
 ] as const;
 
-function readJson(file: string) {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const readJson = (file: string) => {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    const value: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
+    return isRecord(value) ? value : null;
   } catch (error) {
-    throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(
+      `${file}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error }
+    );
   }
-}
+};
 
-function requireCondition(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(message);
-}
+const isLocalPath = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.startsWith("./") &&
+  !value.split("/").includes("..");
 
-function isLocalPath(value: unknown): value is string {
-  return typeof value === "string" && value.startsWith("./") && !value.split("/").includes("..");
-}
-
-function findSkills(directory: string): string[] {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+const findSkills = (directory: string): string[] =>
+  fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(directory, entry.name);
-    if (entry.isDirectory() && !entry.name.startsWith(".")) return findSkills(file);
+    if (entry.isDirectory() && !entry.name.startsWith(".")) {
+      return findSkills(file);
+    }
     return entry.name === "SKILL.md" && entry.isFile() ? [file] : [];
   });
-}
 
-function checkPackaging(directory = path.join(import.meta.dirname, "..")): string {
+const validSkills = (value: unknown, root: string) => {
+  if (value === undefined) {
+    return true;
+  }
+  const paths: unknown[] = Array.isArray(value) ? value : [value];
+  return (
+    paths.length > 0 &&
+    paths.every(
+      (file) =>
+        isLocalPath(file) &&
+        path.resolve(root, file) === path.join(root, "skills")
+    )
+  );
+};
+
+const readEntry = (root: string, marketplaceFile: string, codex: boolean) => {
+  const marketplace = readJson(path.join(root, marketplaceFile));
+  assert.ok(
+    marketplace?.name === name,
+    `${marketplaceFile}: expected marketplace name ${name}.`
+  );
+  const plugins: unknown[] = Array.isArray(marketplace.plugins)
+    ? marketplace.plugins
+    : [];
+  const entries = plugins.filter(
+    (entry): entry is Record<string, unknown> =>
+      isRecord(entry) && entry.name === name
+  );
+  assert.ok(
+    entries.length === 1,
+    `${marketplaceFile}: expected one ${name} entry.`
+  );
+  const [entry] = entries;
+  const local = isRecord(entry.source) ? entry.source : null;
+  const source = codex ? local?.path : entry.source;
+  const prefix =
+    !codex && isRecord(marketplace.metadata)
+      ? (marketplace.metadata.pluginRoot ?? ".")
+      : ".";
+  assert.ok(
+    isLocalPath(source) &&
+      (!codex || local?.source === "local") &&
+      typeof prefix === "string" &&
+      !path.isAbsolute(prefix) &&
+      !prefix.split("/").includes("..") &&
+      path.resolve(root, prefix, source) === root,
+    `${marketplaceFile}: ${name} must point to the repository root as a local plugin.`
+  );
+  return entry;
+};
+
+const blockText = (groups: Record<string, string>) => {
+  const { style, indicators, body } = groups;
+  const indent = Number(
+    /(?<width>[1-9])/u.exec(indicators)?.groups?.width ??
+      /^(?<spaces> +)(?=[^ \n])/mu.exec(body)?.groups?.spaces.length ??
+      1
+  );
+  let content = body
+    .replace(new RegExp(`^ {0,${indent - 1}}[^ \n][\\s\\S]*`, "mu"), "")
+    .replaceAll(new RegExp(`^ {1,${indent}}`, "gmu"), "");
+  if (!indicators.includes("+")) {
+    content = content.replace(/\n+$/u, indicators.includes("-") ? "" : "\n");
+  }
+  if (style === ">") {
+    content = content.replaceAll(
+      /^(?<line>[^ \t\n][^\n]*)\n(?=\n+[^ \t\n])/gmu,
+      "$<line>"
+    );
+  }
+  return content;
+};
+
+const flowText = (value: string) => {
+  const flow = value.replaceAll(/^[ \t\n]+|[ \t\n]+$/gu, "");
+  const quoted =
+    /^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/u.exec(
+      flow
+    );
+  const content =
+    quoted?.groups?.double === undefined
+      ? (quoted?.groups?.single?.replaceAll("''", "'") ??
+        flow.replaceAll(/(?:^|[ \t]+)#.*$/gmu, "").replace(/[ \t\n]+$/u, ""))
+      : quoted.groups.double
+          .replaceAll(
+            /\\(?:U[\da-fA-F]{8}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[^\n])/gu,
+            "."
+          )
+          .replaceAll(
+            /\\\n(?<blankLines>(?:[ \t]*\n)*)[ \t]*/gu,
+            (
+              _,
+              _blankLines,
+              _offset,
+              _input,
+              { blankLines }: { blankLines: string }
+            ) => ".".repeat(blankLines.split("\n").length - 1)
+          );
+  assert.ok(
+    quoted !== null ||
+      !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:true|True|TRUE|false|False|FALSE|[+-]?[0-9]+)$/u.test(
+        content
+      ),
+    `${skill}: expected frontmatter description text, got a YAML boolean or decimal integer.`
+  );
+  assert.ok(
+    quoted !== null ||
+      !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:[+-]?(?:(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?|\.(?:inf|Inf|INF))|\.(?:nan|NaN|NAN))$/u.test(
+        content
+      ),
+    `${skill}: expected frontmatter description text, got a YAML float.`
+  );
+  return content
+    .replaceAll(/[ \t]*\n[ \t]*/gu, "\n")
+    .replaceAll(/(?<!\n)\n(?=\n)/gu, "");
+};
+
+const checkDescriptionShape = (frontmatter: string) => {
+  const firstLine =
+    /^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}(?:(?<!\n)|(?=-[ \t\n]))(?<firstLine>[^ \t\n#][^\n]*)/mu.exec(
+      frontmatter
+    )?.groups?.firstLine ?? "";
+  const marker = /^(?<marker>\[|\{|[?-](?=[ \t]|$))/u.exec(firstLine)?.groups
+    ?.marker;
+  assert.ok(
+    marker === undefined &&
+      !/^(?:(?:"(?:[^"\\]|\\[^\n])*"|'(?:[^']|'')*')[ \t]*|(?!["'|>])(?:(?![ \t]#)[^\n])*?):(?=[ \t]|$)/u.test(
+        firstLine
+      ),
+    `${skill}: expected frontmatter description text, got a YAML ${marker === "[" || marker === "{" ? "flow" : "block"} ${marker === "[" || marker === "-" ? "sequence" : "mapping"}.`
+  );
+};
+
+const checkFrontmatter = (expected: string) => {
+  const frontmatter =
+    /^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/u.exec(
+      fs.readFileSync(expected, "utf-8").replaceAll("\r\n", "\n")
+    )?.groups?.frontmatter ?? "";
+  const names = frontmatter.match(/^name[ \t]*:.*$/gmu) ?? [];
+  assert.ok(
+    names.length === 1 &&
+      /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/u.test(
+        names[0]
+      ),
+    `${skill}: expected frontmatter name ${name}.`
+  );
+  const descriptions = [
+    ...frontmatter.matchAll(
+      /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gmu
+    ),
+  ];
+  const { inline = "", continuation = "" } = descriptions.at(0)?.groups ?? {};
+  checkDescriptionShape(frontmatter);
+  const description = inline.trim() || continuation.trim();
+  assert.ok(
+    descriptions.length === 1 &&
+      description &&
+      !/^(?:null|~|''|"")(?:[ \t]+#.*)?$/iu.test(description) &&
+      !description.startsWith("#") &&
+      (!/^[|>]/u.test(inline.trim()) || continuation.trim()),
+    `${skill}: expected a non-empty frontmatter description.`
+  );
+  const value = `${inline}\n${continuation}`;
+  const block =
+    /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/u.exec(
+      value
+    );
+  const content = block?.groups ? blockText(block.groups) : flowText(value);
+  assert.ok(
+    content[Symbol.iterator]().toArray().length <= 1024,
+    `${skill}: frontmatter description exceeds 1024 characters.`
+  );
+};
+
+const checkPackaging = (
+  directory = path.join(import.meta.dirname, "..")
+): string => {
   const root = path.resolve(directory);
   for (const file of [
     "plugin.json",
@@ -43,143 +225,76 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
     ".github/plugin/plugin.json",
     ".github/plugin/marketplace.json",
   ]) {
-    requireCondition(
+    assert.ok(
       !fs.lstatSync(path.join(root, file), { throwIfNoEntry: false }),
-      `Remove ${file}. It can take precedence over the native package.`,
+      `Remove ${file}. It can take precedence over the native package.`
     );
   }
   const skills = path.join(root, "skills");
   const versions = packages.map(([marketplaceFile, manifestFile, format]) => {
-    const marketplace = readJson(path.join(root, marketplaceFile));
-    requireCondition(marketplace?.name === name, `${marketplaceFile}: expected marketplace name ${name}.`);
-    const entries = Array.isArray(marketplace.plugins)
-      ? marketplace.plugins.filter((entry: { name?: unknown }) => entry?.name === name)
-      : [];
-    requireCondition(entries.length === 1, `${marketplaceFile}: expected one ${name} entry.`);
-    const [entry] = entries;
-    const codex = format === "codex";
-    const source = codex ? entry.source?.path : entry.source;
-    const prefix = codex ? "." : marketplace.metadata?.pluginRoot ?? ".";
-    requireCondition(
-      isLocalPath(source) && (!codex || entry.source?.source === "local") &&
-        typeof prefix === "string" && !path.isAbsolute(prefix) &&
-        !prefix.split("/").includes("..") && path.resolve(root, prefix, source) === root,
-      `${marketplaceFile}: ${name} must point to the repository root as a local plugin.`,
-    );
+    const entry = readEntry(root, marketplaceFile, format === "codex");
     const manifest = readJson(path.join(root, manifestFile));
-    requireCondition(manifest?.name === name, `${manifestFile}: expected plugin name ${name}.`);
-    requireCondition(
+    assert.ok(
+      manifest?.name === name,
+      `${manifestFile}: expected plugin name ${name}.`
+    );
+    assert.ok(
       typeof manifest.version === "string" &&
-        /^[0-9]{4}\.(?:0[1-9]|1[0-2])\.(?:0[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/.test(manifest.version),
-      `${manifestFile}: expected version in yyyy.MM.dd-seq format, got ${manifest.version}.`,
+        /^[0-9]{4}\.(?:0[1-9]|1[0-2])\.(?:0[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/u.test(
+          manifest.version
+        ),
+      `${manifestFile}: expected version in yyyy.MM.dd-seq format, got ${String(manifest.version)}.`
     );
     const dateTime = `${manifest.version.slice(0, 10).replaceAll(".", "-")}T00:00:00.000Z`;
-    requireCondition(
+    assert.ok(
       new Date(dateTime).toJSON() === dateTime,
-      `${manifestFile}: expected a real calendar date in version ${manifest.version}.`,
+      `${manifestFile}: expected a real calendar date in version ${manifest.version}.`
     );
-    requireCondition(
+    assert.ok(
       entry.version === manifest.version,
-      `${marketplaceFile}: expected entry version ${manifest.version}, got ${entry.version}.`,
+      `${marketplaceFile}: expected entry version ${manifest.version}, got ${String(entry.version)}.`
     );
-    requireCondition(
-      format !== "claude" || entry.strict !== false || entry.skills === undefined,
-      `${marketplaceFile}: a skills override requires strict mode with the native Claude manifest.`,
+    assert.ok(
+      format !== "claude" ||
+        entry.strict !== false ||
+        entry.skills === undefined,
+      `${marketplaceFile}: a skills override requires strict mode with the native Claude manifest.`
     );
-    const skillPaths = [manifest.skills, entry.skills].filter((value) => value !== undefined).flat();
-    requireCondition(
-      (!codex || typeof manifest.skills === "string") && skillPaths.every(
-        (value) => isLocalPath(value) && path.resolve(root, value) === skills,
-      ) && manifest.skills?.length !== 0 && entry.skills?.length !== 0,
-      `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`,
+    assert.ok(
+      (format !== "codex" || typeof manifest.skills === "string") &&
+        [manifest.skills, entry.skills].every((value) =>
+          validSkills(value, root)
+        ),
+      `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`
     );
     return { manifestFile, version: manifest.version };
   });
   const [{ version }] = versions;
   for (const manifest of versions.slice(1)) {
-    requireCondition(
+    assert.ok(
       manifest.version === version,
-      `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`,
+      `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`
     );
   }
   const discovered = fs.existsSync(skills) ? findSkills(skills) : [];
   const expected = path.join(root, skill);
-  requireCondition(
+  assert.ok(
     discovered.length === 1 && discovered[0] === expected,
-    `Expected only ${skill}, found ${discovered.map((file) => path.relative(root, file)).sort().join(", ") || "none"}.`,
+    `Expected only ${skill}, found ${
+      discovered
+        .map((file) => path.relative(root, file))
+        .toSorted()
+        .join(", ") || "none"
+    }.`
   );
-  const frontmatter = fs.readFileSync(expected, "utf8").replaceAll("\r\n", "\n")
-    .match(/^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/)?.groups?.frontmatter;
-  const names = frontmatter?.match(/^name[ \t]*:.*$/gm) ?? [];
-  requireCondition(
-    names.length === 1 && /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/.test(names[0]),
-    `${skill}: expected frontmatter name ${name}.`,
-  );
-  const descriptions = [...(frontmatter ?? "").matchAll(
-    /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gm,
-  )];
-  const { inline, continuation } = descriptions[0]?.groups ?? {};
-  const firstLine = frontmatter?.match(
-    /^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}(?:(?<!\n)|(?=-[ \t\n]))(?<firstLine>[^ \t\n#][^\n]*)/m,
-  )?.groups?.firstLine ?? "";
-  const marker = firstLine.match(/^(?<marker>\[|\{|[?-](?=[ \t]|$))/)?.groups?.marker;
-  requireCondition(
-    !marker && !/^(?:(?:"(?:[^"\\]|\\[^\n])*"|'(?:[^']|'')*')[ \t]*|(?!["'|>])(?:(?![ \t]#)[^\n])*?):(?=[ \t]|$)/
-      .test(firstLine),
-    `${skill}: expected frontmatter description text, got a YAML ${marker === "[" || marker === "{" ? "flow" : "block"} ${marker === "[" || marker === "-" ? "sequence" : "mapping"}.`,
-  );
-  const description = inline?.trim() || continuation?.trim();
-  requireCondition(
-    descriptions.length === 1 && description &&
-      !/^(?:null|~|''|"")(?:[ \t]+#.*)?$/i.test(description) && !description.startsWith("#") &&
-      (!/^[|>]/.test(inline.trim()) || continuation.trim()),
-    `${skill}: expected a non-empty frontmatter description.`,
-  );
-  const value = `${inline}\n${continuation}`;
-  const block = value.match(
-    /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/,
-  );
-  let content;
-  if (block?.groups) {
-    const { style, indicators, body } = block.groups;
-    const indent = Number(indicators.match(/(?<width>[1-9])/)?.groups?.width ??
-      body.match(/^(?<spaces> +)(?=[^ \n])/m)?.groups?.spaces.length ?? 1);
-    content = body.replace(new RegExp(`^ {0,${indent - 1}}[^ \n][\\s\\S]*`, "m"), "")
-      .replace(new RegExp(`^ {1,${indent}}`, "gm"), "");
-    if (!indicators.includes("+")) {
-      content = content.replace(/\n+$/, indicators.includes("-") ? "" : "\n");
-    }
-    if (style === ">") {
-      content = content.replace(/^(?<line>[^ \t\n][^\n]*)\n(?=\n+[^ \t\n])/gm, "$<line>");
-    }
-  } else {
-    const flow = value.replace(/^[ \t\n]+|[ \t\n]+$/g, "");
-    const quoted = flow.match(/^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/);
-    if (quoted?.groups?.double !== undefined) {
-      content = quoted.groups.double
-        .replace(/\\(?:U[\da-fA-F]{8}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[^\n])/g, ".")
-        .replace(/\\\n(?<blankLines>(?:[ \t]*\n)*)[ \t]*/g,
-          (_, _blankLines, _offset, _input, { blankLines }) => ".".repeat(blankLines.split("\n").length - 1));
-    } else {
-      content = quoted?.groups?.single?.replaceAll("''", "'") ??
-        flow.replace(/(?:^|[ \t]+)#.*$/gm, "").replace(/[ \t\n]+$/, "");
-    }
-    requireCondition(
-      quoted || !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:true|True|TRUE|false|False|FALSE|[+-]?[0-9]+)$/.test(content),
-      `${skill}: expected frontmatter description text, got a YAML boolean or decimal integer.`,
-    );
-    requireCondition(
-      quoted || !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:[+-]?(?:(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?|\.(?:inf|Inf|INF))|\.(?:nan|NaN|NAN))$/.test(content),
-      `${skill}: expected frontmatter description text, got a YAML float.`,
-    );
-    content = content.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/(?<!\n)\n(?=\n)/g, "");
-  }
-  requireCondition([...content].length <= 1024, `${skill}: frontmatter description exceeds 1024 characters.`);
+  checkFrontmatter(expected);
   return version;
-}
+};
 
 try {
-  console.log(`Packaging check passed for ${name} ${checkPackaging(process.argv[2])}.`);
+  console.log(
+    `Packaging check passed for ${name} ${checkPackaging(process.argv[2])}.`
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;

@@ -5,7 +5,7 @@ const proseContainers = new Set([
   "atxHeadingText",
   "setextHeadingText",
   "tableHeader",
-  "tableData"
+  "tableData",
 ]);
 const literalInlines = new Set([
   "codeText",
@@ -15,7 +15,7 @@ const literalInlines = new Set([
   "image",
   "htmlText",
   "characterReference",
-  "characterEscape"
+  "characterEscape",
 ]);
 
 const maskLiteral = (
@@ -88,7 +88,7 @@ export default {
           ) {
             onError({
               detail: "Put each sentence on its own source line.",
-              lineNumber
+              lineNumber,
             });
           }
           if (
@@ -98,7 +98,7 @@ export default {
           ) {
             onError({
               detail: "Do not join prose with semicolons.",
-              lineNumber
+              lineNumber,
             });
           }
         }
@@ -111,5 +111,5 @@ export default {
   },
   names: ["docs/prose-format"],
   parser: "micromark",
-  tags: ["docs"]
+  tags: ["docs"],
 } satisfies Rule;

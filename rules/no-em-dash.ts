@@ -6,7 +6,7 @@ import {
   proseBlocks,
   rebuildLine,
   segmentsByLine,
-  selectedDocument
+  selectedDocument,
 } from "./markdown-prose.ts";
 
 /**
@@ -35,7 +35,7 @@ const noEmDash: Rule = {
   },
   names: ["docs/no-em-dash"],
   parser: "micromark",
-  tags: ["docs", "prose"]
+  tags: ["docs", "prose"],
 };
 
 /**

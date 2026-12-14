@@ -5,7 +5,7 @@ import {
   protectText,
   protectedDocument,
   selectedDocument,
-  skippedContainerTypes
+  skippedContainerTypes,
 } from "./markdown-prose.ts";
 
 /**
@@ -26,7 +26,7 @@ const noRelativeSkillLinks: Rule = {
               .split(/\r\n|\r|\n/u)
               .map((line, index) => [
                 token.startLine + index,
-                `${" ".repeat(index === 0 ? token.startColumn - 1 : 0)}${line}`
+                `${" ".repeat(index === 0 ? token.startColumn - 1 : 0)}${line}`,
               ])
           );
         }
@@ -55,8 +55,8 @@ const noRelativeSkillLinks: Rule = {
               lineNumber: token.startLine,
               range: [
                 token.startColumn,
-                Math.max(1, token.endColumn - token.startColumn)
-              ]
+                Math.max(1, token.endColumn - token.startColumn),
+              ],
             });
           }
         } else if (
@@ -76,7 +76,7 @@ const noRelativeSkillLinks: Rule = {
   },
   names: ["docs/no-relative-skill-links"],
   parser: "micromark",
-  tags: ["docs", "links"]
+  tags: ["docs", "links"],
 };
 
 /**

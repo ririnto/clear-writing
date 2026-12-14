@@ -13,12 +13,12 @@ export default {
           context: line.trim(),
           detail: "Use ASCII tree markers such as +-- and | instead.",
           lineNumber: index + 1,
-          range: [match.index + 1, 1]
+          range: [match.index + 1, 1],
         });
       }
     }
   },
   names: ["docs/no-box-drawing"],
   parser: "none",
-  tags: ["docs", "unicode"]
+  tags: ["docs", "unicode"],
 } satisfies Rule;

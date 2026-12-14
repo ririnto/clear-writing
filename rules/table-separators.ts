@@ -17,7 +17,7 @@ const collect = (
 ): MicromarkToken[] =>
   tokens.flatMap((token) => [
     ...(token.type === type ? [token] : []),
-    ...collect(token.children, type)
+    ...collect(token.children, type),
   ]);
 
 /**
@@ -47,10 +47,10 @@ const rule: Rule = {
               fixInfo: {
                 deleteCount: filler.text.length,
                 editColumn: filler.startColumn,
-                insertText: separatorFiller
+                insertText: separatorFiller,
               },
               lineNumber: filler.startLine,
-              range: [filler.startColumn, filler.text.length]
+              range: [filler.startColumn, filler.text.length],
             });
           }
         }
@@ -59,7 +59,7 @@ const rule: Rule = {
   },
   names: ["docs/table-separators"],
   parser: "micromark",
-  tags: ["docs", "tables"]
+  tags: ["docs", "tables"],
 };
 
 /**
