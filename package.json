@@ -15,7 +15,7 @@
     "fix": "ultracite fix \"**/*.ts\""
   },
   "devDependencies": {
-    "@tsconfig/node24": "catalog:",
+    "@tsconfig/node-lts": "catalog:",
     "@types/node": "catalog:",
     "markdownlint": "catalog:",
     "markdownlint-cli2": "catalog:",
