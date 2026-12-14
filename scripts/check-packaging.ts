@@ -238,21 +238,26 @@ const checkPackaging = (
       manifest?.name === name,
       `${manifestFile}: expected plugin name ${name}.`
     );
+    const version =
+      typeof manifest.version === "string" ? manifest.version : "";
+    const date =
+      /^(?<year>[1-9][0-9]{3})\.(?<month>[1-9]|1[0-2])\.(?<day>[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/u.exec(
+        version
+      )?.groups;
     assert.ok(
-      typeof manifest.version === "string" &&
-        /^[0-9]{4}\.(?:0[1-9]|1[0-2])\.(?:0[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/u.test(
-          manifest.version
-        ),
-      `${manifestFile}: expected version in yyyy.MM.dd-seq format, got ${String(manifest.version)}.`
-    );
-    const dateTime = `${manifest.version.slice(0, 10).replaceAll(".", "-")}T00:00:00.000Z`;
-    assert.ok(
-      new Date(dateTime).toJSON() === dateTime,
-      `${manifestFile}: expected a real calendar date in version ${manifest.version}.`
+      date,
+      `${manifestFile}: expected version in yyyy.M.d-seq format, got ${String(manifest.version)}.`
     );
     assert.ok(
-      entry.version === manifest.version,
-      `${marketplaceFile}: expected entry version ${manifest.version}, got ${String(entry.version)}.`
+      Number(date.day) <=
+        new Date(
+          Date.UTC(Number(date.year), Number(date.month), 0)
+        ).getUTCDate(),
+      `${manifestFile}: expected a real calendar date in version ${version}.`
+    );
+    assert.ok(
+      entry.version === version,
+      `${marketplaceFile}: expected entry version ${version}, got ${String(entry.version)}.`
     );
     assert.ok(
       format !== "claude" ||
@@ -267,7 +272,7 @@ const checkPackaging = (
         ),
       `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`
     );
-    return { manifestFile, version: manifest.version };
+    return { manifestFile, version };
   });
   const [{ version }] = versions;
   for (const manifest of versions.slice(1)) {

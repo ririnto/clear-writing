@@ -162,8 +162,9 @@ Replace `/absolute/path/to/clear-writing` below with the checkout's absolute pat
 
 ## Check packaging
 
-Use `yyyy.MM.dd-seq` for the plugin version in every host manifest and marketplace entry, such as `2026.11.19-1`.
-Pad the date fields and start each day's sequence at `1` without leading zeros.
+Use the same `yyyy.M.d-seq` version in every host manifest and marketplace entry.
+Use a real calendar date and omit leading zeros from the month, day, and sequence number.
+Start each day's sequence at `1` and increment it numerically, as in `2026.12.1-9` followed by `2026.12.1-10`.
 
 Use the Node.js and pnpm versions specified in `package.json`.
 Run `pnpm install --frozen-lockfile`, then `pnpm check` to check packaging, run the fixtures, enforce TypeScript script extensions, lint Markdown, and check TypeScript.
