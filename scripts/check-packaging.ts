@@ -48,7 +48,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
       `Remove ${file}. It can take precedence over the native package.`,
     );
   }
-
   const skills = path.join(root, "skills");
   const versions = packages.map(([marketplaceFile, manifestFile, format]) => {
     const marketplace = readJson(path.join(root, marketplaceFile));
@@ -67,7 +66,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
         !prefix.split("/").includes("..") && path.resolve(root, prefix, source) === root,
       `${marketplaceFile}: ${name} must point to the repository root as a local plugin.`,
     );
-
     const manifest = readJson(path.join(root, manifestFile));
     requireCondition(manifest?.name === name, `${manifestFile}: expected plugin name ${name}.`);
     requireCondition(
@@ -84,7 +82,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
       entry.version === manifest.version,
       `${marketplaceFile}: expected entry version ${manifest.version}, got ${entry.version}.`,
     );
-
     requireCondition(
       format !== "claude" || entry.strict !== false || entry.skills === undefined,
       `${marketplaceFile}: a skills override requires strict mode with the native Claude manifest.`,
@@ -98,7 +95,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
     );
     return { manifestFile, version: manifest.version };
   });
-
   const [{ version }] = versions;
   for (const manifest of versions.slice(1)) {
     requireCondition(
@@ -106,14 +102,12 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
       `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`,
     );
   }
-
   const discovered = fs.existsSync(skills) ? findSkills(skills) : [];
   const expected = path.join(root, skill);
   requireCondition(
     discovered.length === 1 && discovered[0] === expected,
     `Expected only ${skill}, found ${discovered.map((file) => path.relative(root, file)).sort().join(", ") || "none"}.`,
   );
-
   const frontmatter = fs.readFileSync(expected, "utf8").replaceAll("\r\n", "\n")
     .match(/^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/)?.groups?.frontmatter;
   const names = frontmatter?.match(/^name[ \t]*:.*$/gm) ?? [];
@@ -121,7 +115,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
     names.length === 1 && /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/.test(names[0]),
     `${skill}: expected frontmatter name ${name}.`,
   );
-
   const descriptions = [...(frontmatter ?? "").matchAll(
     /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gm,
   )];
@@ -142,7 +135,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
       (!/^[|>]/.test(inline.trim()) || continuation.trim()),
     `${skill}: expected a non-empty frontmatter description.`,
   );
-
   const value = `${inline}\n${continuation}`;
   const block = value.match(
     /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/,
@@ -183,7 +175,6 @@ function checkPackaging(directory = path.join(import.meta.dirname, "..")): strin
     content = content.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/(?<!\n)\n(?=\n)/g, "");
   }
   requireCondition([...content].length <= 1024, `${skill}: frontmatter description exceeds 1024 characters.`);
-
   return version;
 }
 
