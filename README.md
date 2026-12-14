@@ -175,6 +175,7 @@ Run `pnpm check:markdownlint-cli2` to lint Markdown alone.
 
 The packaging commands also run offline with Node.js alone.
 Run `node scripts/check-packaging.ts` to verify the native manifests, marketplace entries, and shared skill.
+To check that a release is newer than the previous one, pass the package directory and the previous version, as in `node scripts/check-packaging.ts . 2026.12.1-9`.
 Run `node --test test/check-packaging.test.ts` to test passing and failing packages.
 
 Update development dependencies in the `pnpm-workspace.yaml` catalog and run `pnpm install` to refresh the lockfile.

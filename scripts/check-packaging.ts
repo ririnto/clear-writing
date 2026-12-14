@@ -213,8 +213,32 @@ const checkFrontmatter = (expected: string) => {
   );
 };
 
+const parseRelease = (value: unknown, source: string) => {
+  const version = typeof value === "string" ? value : "";
+  const fields =
+    /^(?<year>[1-9]\d{3})\.(?<month>[1-9]\d?)\.(?<day>[1-9]\d?)-(?<sequence>[1-9]\d*)$/u.exec(
+      version
+    )?.groups;
+  assert.ok(
+    fields,
+    `${source}: expected version in yyyy.M.d-seq format, got ${String(value)}.`
+  );
+  const year = Number(fields.year);
+  const month = Number(fields.month) - 1;
+  const day = Number(fields.day);
+  const date = new Date(Date.UTC(year, month, day));
+  assert.ok(
+    date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month &&
+      date.getUTCDate() === day,
+    `${source}: expected a real calendar date in version ${version}.`
+  );
+  return { version, day: date.getTime(), sequence: BigInt(fields.sequence) };
+};
+
 const checkPackaging = (
-  directory = path.join(import.meta.dirname, "..")
+  directory = path.join(import.meta.dirname, ".."),
+  previousVersion?: string
 ): string => {
   const root = path.resolve(directory);
   for (const file of [
@@ -238,23 +262,8 @@ const checkPackaging = (
       manifest?.name === name,
       `${manifestFile}: expected plugin name ${name}.`
     );
-    const version =
-      typeof manifest.version === "string" ? manifest.version : "";
-    const date =
-      /^(?<year>[1-9][0-9]{3})\.(?<month>[1-9]|1[0-2])\.(?<day>[1-9]|[12][0-9]|3[01])-[1-9][0-9]*$/u.exec(
-        version
-      )?.groups;
-    assert.ok(
-      date,
-      `${manifestFile}: expected version in yyyy.M.d-seq format, got ${String(manifest.version)}.`
-    );
-    assert.ok(
-      Number(date.day) <=
-        new Date(
-          Date.UTC(Number(date.year), Number(date.month), 0)
-        ).getUTCDate(),
-      `${manifestFile}: expected a real calendar date in version ${version}.`
-    );
+    const release = parseRelease(manifest.version, manifestFile);
+    const { version } = release;
     assert.ok(
       entry.version === version,
       `${marketplaceFile}: expected entry version ${version}, got ${String(entry.version)}.`
@@ -272,13 +281,21 @@ const checkPackaging = (
         ),
       `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`
     );
-    return { manifestFile, version };
+    return { manifestFile, ...release };
   });
-  const [{ version }] = versions;
+  const [{ version, day, sequence }] = versions;
   for (const manifest of versions.slice(1)) {
     assert.ok(
       manifest.version === version,
       `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`
+    );
+  }
+  if (previousVersion !== undefined) {
+    const previous = parseRelease(previousVersion, "previous version");
+    assert.ok(
+      day > previous.day ||
+        (day === previous.day && sequence > previous.sequence),
+      `Expected ${version} to be newer than ${previousVersion}.`
     );
   }
   const discovered = fs.existsSync(skills) ? findSkills(skills) : [];
@@ -298,7 +315,7 @@ const checkPackaging = (
 
 try {
   console.log(
-    `Packaging check passed for ${name} ${checkPackaging(process.argv[2])}.`
+    `Packaging check passed for ${name} ${checkPackaging(process.argv[2], process.argv[3])}.`
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
