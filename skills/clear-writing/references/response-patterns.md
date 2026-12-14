@@ -13,13 +13,13 @@ A customer who reported the bug needs to know when the fix will reach them.
 
 ### Korean
 
-> 구간 반복 재생이 끝 지점에서 멈추는 문제를 수정해 금요일에 배포할 예정입니다.
-> 테스트 환경에서는 기본 재생 속도로 구간 끝에 도달했을 때 시작 지점으로 돌아가 재생이 이어지는 것을 확인했습니다.
+> 구간 끝에서 반복 재생이 멈추는 문제를 고친 버전을 금요일에 배포할 예정입니다.
+> staging에서 기본 속도로 확인한 결과, 구간 끝에서 시작 지점으로 돌아가 재생이 이어졌습니다.
 
 ### English
 
 > We plan to release a fix on Friday for playback stopping at the end of a loop.
-> In testing at normal speed, playback returned to the start of the loop and continued.
+> In staging, we confirmed that playback at normal speed returned to the start of the loop and continued.
 
 ## Recommendation supported by a comparison
 
