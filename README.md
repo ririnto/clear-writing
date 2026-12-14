@@ -166,7 +166,10 @@ Use `yyyy.MM.dd-seq` for the plugin version in every host manifest and marketpla
 Pad the date fields and start each day's sequence at `1` without leading zeros.
 
 Use the Node.js and pnpm versions specified in `package.json`.
-Run `pnpm install --frozen-lockfile`, then `pnpm check` to check packaging, run the fixtures, enforce TypeScript script extensions, and lint Markdown.
+Run `pnpm install --frozen-lockfile`, then `pnpm check` to check packaging, run the fixtures, enforce TypeScript script extensions, lint Markdown, and check TypeScript.
+Run `pnpm check:typecheck` to check types without emitting files.
+Run `pnpm check:lint` to check TypeScript formatting and lint rules with Ultracite.
+Run `pnpm fix` to apply automatic fixes to TypeScript files.
 Run `pnpm check:markdownlint-cli2` to lint Markdown alone.
 
 The packaging commands also run offline with Node.js alone.
