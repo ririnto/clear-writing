@@ -165,12 +165,15 @@ Replace `/absolute/path/to/clear-writing` below with the checkout's absolute pat
 Use `yyyy.MM.dd-seq` for the plugin version in every host manifest and marketplace entry, such as `2026.11.19-1`.
 Pad the date fields and start each day's sequence at `1` without leading zeros.
 
-Run `node scripts/check-packaging.cjs` from the checkout to verify the native manifests, marketplace entries, and shared skill.
-Run `node --test test/check-packaging.test.cjs` to test the check against passing and failing packages.
-Both commands run offline with Node.js 18.13 or later.
-To check Markdown, use the Node.js and pnpm versions specified in `package.json`.
-Run `pnpm install --frozen-lockfile`, then `pnpm run check:markdownlint-cli2`.
-Update Markdown dependencies in the `pnpm-workspace.yaml` catalog and run `pnpm install` to refresh the lockfile.
+Use the Node.js and pnpm versions specified in `package.json`.
+Run `pnpm install --frozen-lockfile`, then `pnpm check` to check packaging, run the fixtures, enforce TypeScript script extensions, and lint Markdown.
+Run `pnpm check:markdownlint-cli2` to lint Markdown alone.
+
+The packaging commands also run offline with Node.js alone.
+Run `node scripts/check-packaging.ts` to verify the native manifests, marketplace entries, and shared skill.
+Run `node --test test/check-packaging.test.ts` to test passing and failing packages.
+
+Update development dependencies in the `pnpm-workspace.yaml` catalog and run `pnpm install` to refresh the lockfile.
 
 ## Adjust the result
 

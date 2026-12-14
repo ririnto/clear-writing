@@ -1,5 +1,5 @@
-const fs = require("node:fs");
-const path = require("node:path");
+import fs from "node:fs";
+import path from "node:path";
 
 const name = "clear-writing";
 const skill = "skills/clear-writing/SKILL.md";
@@ -7,25 +7,25 @@ const packages = [
   [".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", "claude"],
   [".agents/plugins/marketplace.json", ".codex-plugin/plugin.json", "codex"],
   [".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json"],
-];
+] as const;
 
-function readJson(file) {
+function readJson(file: string) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (error) {
-    throw new Error(`${file}: ${error.message}`);
+    throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-function requireCondition(condition, message) {
+function requireCondition(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-function isLocalPath(value) {
+function isLocalPath(value: unknown): value is string {
   return typeof value === "string" && value.startsWith("./") && !value.split("/").includes("..");
 }
 
-function findSkills(directory) {
+function findSkills(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory() && !entry.name.startsWith(".")) return findSkills(file);
@@ -33,7 +33,7 @@ function findSkills(directory) {
   });
 }
 
-function checkPackaging(root) {
+function checkPackaging(root: string): string {
   const shadowingPaths = [
     "plugin.json",
     "marketplace.json",
@@ -53,7 +53,7 @@ function checkPackaging(root) {
     const marketplace = readJson(path.join(root, marketplaceFile));
     requireCondition(marketplace?.name === name, `${marketplaceFile}: expected marketplace name ${name}.`);
     const entries = Array.isArray(marketplace.plugins)
-      ? marketplace.plugins.filter((entry) => entry?.name === name)
+      ? marketplace.plugins.filter((entry: { name?: unknown }) => entry?.name === name)
       : [];
     requireCondition(entries.length === 1, `${marketplaceFile}: expected one ${name} entry.`);
     const [entry] = entries;
@@ -116,7 +116,7 @@ function checkPackaging(root) {
   );
 
   const frontmatter = fs.readFileSync(expected, "utf8").replaceAll("\r\n", "\n")
-    .match(/^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/)?.groups.frontmatter;
+    .match(/^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/)?.groups?.frontmatter;
   const names = frontmatter?.match(/^name[ \t]*:.*$/gm) ?? [];
   requireCondition(
     names.length === 1 && /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/.test(names[0]),
@@ -129,8 +129,8 @@ function checkPackaging(root) {
   const { inline, continuation } = descriptions[0]?.groups ?? {};
   const firstLine = frontmatter?.match(
     /^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}(?:(?<!\n)|(?=-[ \t\n]))(?<firstLine>[^ \t\n#][^\n]*)/m,
-  )?.groups.firstLine ?? "";
-  const marker = firstLine.match(/^(?<marker>\[|\{|[?-](?=[ \t]|$))/)?.groups.marker;
+  )?.groups?.firstLine ?? "";
+  const marker = firstLine.match(/^(?<marker>\[|\{|[?-](?=[ \t]|$))/)?.groups?.marker;
   requireCondition(
     !marker && !/^(?:(?:"(?:[^"\\]|\\[^\n])*"|'(?:[^']|'')*')[ \t]*|(?!["'|>])(?:(?![ \t]#)[^\n])*?):(?=[ \t]|$)/
       .test(firstLine),
@@ -149,10 +149,10 @@ function checkPackaging(root) {
     /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/,
   );
   let content;
-  if (block) {
+  if (block?.groups) {
     const { style, indicators, body } = block.groups;
-    const indent = indicators.match(/(?<width>[1-9])/)?.groups.width ??
-      body.match(/^(?<spaces> +)(?=[^ \n])/m)?.groups.spaces.length ?? 1;
+    const indent = Number(indicators.match(/(?<width>[1-9])/)?.groups?.width ??
+      body.match(/^(?<spaces> +)(?=[^ \n])/m)?.groups?.spaces.length ?? 1);
     content = body.replace(new RegExp(`^ {0,${indent - 1}}[^ \n][\\s\\S]*`, "m"), "")
       .replace(new RegExp(`^ {1,${indent}}`, "gm"), "");
     if (!indicators.includes("+")) {
@@ -164,13 +164,13 @@ function checkPackaging(root) {
   } else {
     const flow = value.replace(/^[ \t\n]+|[ \t\n]+$/g, "");
     const quoted = flow.match(/^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/);
-    if (quoted?.groups.double !== undefined) {
+    if (quoted?.groups?.double !== undefined) {
       content = quoted.groups.double
         .replace(/\\(?:U[\da-fA-F]{8}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[^\n])/g, ".")
         .replace(/\\\n(?<blankLines>(?:[ \t]*\n)*)[ \t]*/g,
           (_, _blankLines, _offset, _input, { blankLines }) => ".".repeat(blankLines.split("\n").length - 1));
     } else {
-      content = quoted?.groups.single?.replaceAll("''", "'") ??
+      content = quoted?.groups?.single?.replaceAll("''", "'") ??
         flow.replace(/(?:^|[ \t]+)#.*$/gm, "").replace(/[ \t\n]+$/, "");
     }
     requireCondition(
@@ -189,10 +189,10 @@ function checkPackaging(root) {
 }
 
 try {
-  const root = path.resolve(process.argv[2] ?? path.join(__dirname, ".."));
+  const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
   const version = checkPackaging(root);
   console.log(`Packaging check passed for ${name} ${version}.`);
 } catch (error) {
-  console.error(error.message);
+  console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 }
