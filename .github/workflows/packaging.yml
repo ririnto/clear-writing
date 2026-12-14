@@ -21,10 +21,6 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: package.json
-      - name: Check packaging
-        run: node scripts/check-packaging.cjs
-      - name: Run packaging fixtures
-        run: node --test test/check-packaging.test.cjs
       - uses: pnpm/action-setup@v6.1.1
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check:markdownlint-cli2
+      - run: pnpm check

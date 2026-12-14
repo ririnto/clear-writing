@@ -1,19 +1,27 @@
-const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const test = require("node:test");
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
 
 const plugin = { name: "clear-writing", version: "2026.11.27-1" };
 const marketplace = { name: "clear-writing", plugins: [{ ...plugin, source: "./" }] };
 
-const cases = [
+type PackagingCase = [
+  label: string,
+  changes: Record<string, object | string | null>,
+  status: 0 | 1,
+  output: RegExp,
+  version?: string,
+];
+
+const cases: PackagingCase[] = [
   ["accepts aligned versions and one skill", {}, 0, /2026\.11\.27-1\./],
   ["accepts a multi-digit sequence", {}, 0, /2026\.11\.27-12\./, "2026.11.27-12"],
   ["accepts a valid leap day", {}, 0, /2024\.02\.29-1\./, "2024.02.29-1"],
   ["accepts the last day of April", {}, 0, /2026\.04\.30-12\./, "2026.04.30-12"],
-  ...["2026.02.29-1", "2026.04.31-1"].map((version) => [
+  ...["2026.02.29-1", "2026.04.31-1"].map<PackagingCase>((version) => [
     `rejects nonexistent calendar date in ${version} even when versions match`,
     {},
     1,
@@ -21,7 +29,7 @@ const cases = [
     version,
   ]),
   ["accepts a zero-padded month and day", {}, 0, /2026\.01\.02-1\./, "2026.01.02-1"],
-  ...["2026.11.27.01", "2026.11.27", "2026.11.27-01", "2026.11.27-1.2", "2026.11.27-0"].map(
+  ...["2026.11.27.01", "2026.11.27", "2026.11.27-01", "2026.11.27-1.2", "2026.11.27-0"].map<PackagingCase>(
     (version) => [
       `rejects version ${version} even when versions match`,
       {},
@@ -138,13 +146,13 @@ const cases = [
   ["accepts a plain skill description with colons in a URL and a comment", {
     "skills/clear-writing/SKILL.md": "---\nname: clear-writing\ndescription: See https://example.com # task: draft\n---\n",
   }, 0, /2026\.11\.27-1\./],
-  ...["true", "42", "true # Comment", "42 # Comment", "\n  -042", "&fixture FALSE"].map((value) => [
+  ...["true", "42", "true # Comment", "42 # Comment", "\n  -042", "&fixture FALSE"].map<PackagingCase>((value) => [
     `rejects non-string scalar description ${JSON.stringify(value)}`,
     { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
     1,
     /expected frontmatter description text, got a YAML boolean or decimal integer/,
   ]),
-  ...['"true"', "'42'", "true is a boolean.", "true\n  is a boolean.", ">-\n  true", "|-\n  42", "TrUe", "42#draft", "!!str true"].map(
+  ...['"true"', "'42'", "true is a boolean.", "true\n  is a boolean.", ">-\n  true", "|-\n  42", "TrUe", "42#draft", "!!str true"].map<PackagingCase>(
     (value) => [
       `accepts scalar description text ${JSON.stringify(value)}`,
       { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
@@ -155,7 +163,7 @@ const cases = [
   ...[
     "1.5", "+.5", "-1.", "1e+3", "-2.5E-4 # Comment", "\n  1.5",
     ".inf", "&fixture\n  -.Inf", "+.INF", ".nan", ".NaN", ".NAN",
-  ].map((value) => [
+  ].map<PackagingCase>((value) => [
     `rejects floating-point description ${JSON.stringify(value)}`,
     { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
     1,
@@ -164,7 +172,7 @@ const cases = [
   ...[
     '"1.5"', "'1.5'", "Use version 1.5.", "1.5 is supported.", "1.5#draft",
     ".iNF", "+.nan", "!!str 1.5", ">-\n  1.5",
-  ].map((value) => [
+  ].map<PackagingCase>((value) => [
     `accepts floating-point description text ${JSON.stringify(value)}`,
     { "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n` },
     0,
@@ -226,7 +234,7 @@ for (const [label, changes, status, output, version = plugin.version] of cases) 
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, typeof data === "string" ? data : JSON.stringify(data));
     }
-    const result = spawnSync(process.execPath, [path.join(__dirname, "../scripts/check-packaging.cjs"), root], {
+    const result = spawnSync(process.execPath, [path.join(import.meta.dirname, "../scripts/check-packaging.ts"), root], {
       encoding: "utf8",
     });
     assert.ifError(result.error);
