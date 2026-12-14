@@ -17,6 +17,7 @@ type PackagingCase = [
   status: 0 | 1,
   output: RegExp,
   version?: string,
+  previousVersion?: string,
 ];
 
 const cases: PackagingCase[] = [
@@ -40,15 +41,17 @@ const cases: PackagingCase[] = [
     /2026\.11\.27-12\./u,
     "2026.11.27-12",
   ],
-  ["accepts a valid leap day", {}, 0, /2024\.02\.29-1\./u, "2024.02.29-1"],
-  [
-    "accepts the last day of April",
-    {},
-    0,
-    /2026\.04\.30-12\./u,
-    "2026.04.30-12",
-  ],
-  ...["2026.02.29-1", "2026.04.31-1"].map<PackagingCase>((version) => [
+  ["accepts a valid leap day", {}, 0, /2024\.2\.29-1\./u, "2024.2.29-1"],
+  ["accepts the last day of April", {}, 0, /2026\.4\.30-12\./u, "2026.4.30-12"],
+  ["accepts a leap century", {}, 0, /2000\.2\.29-1\./u, "2000.2.29-1"],
+  ["accepts a single-digit month", {}, 0, /2026\.1\.12-12\./u, "2026.1.12-12"],
+  ...[
+    "2026.2.29-1",
+    "2100.2.29-1",
+    "2026.4.31-1",
+    "2026.13.1-1",
+    "2026.12.32-1",
+  ].map<PackagingCase>((version) => [
     `rejects nonexistent calendar date in ${version} even when versions match`,
     {},
     1,
@@ -56,23 +59,81 @@ const cases: PackagingCase[] = [
     version,
   ]),
   [
-    "accepts a zero-padded month and day",
+    "accepts a single-digit month and day",
     {},
     0,
-    /2026\.01\.02-1\./u,
-    "2026.01.02-1",
+    /2026\.1\.2-1\./u,
+    "2026.1.2-1",
+  ],
+  ["accepts a single-digit day", {}, 0, /2026\.12\.1-1\./u, "2026.12.1-1"],
+  [
+    "accepts sequence 10 after 9",
+    {},
+    0,
+    /2026\.12\.1-10\./u,
+    "2026.12.1-10",
+    "2026.12.1-9",
+  ],
+  [
+    "accepts a sequence reset in October",
+    {},
+    0,
+    /2026\.10\.1-1\./u,
+    "2026.10.1-1",
+    "2026.9.30-10",
+  ],
+  [
+    "rejects sequence 9 after 10",
+    {},
+    1,
+    /newer than/u,
+    "2026.12.1-9",
+    "2026.12.1-10",
+  ],
+  [
+    "rejects a repeated release",
+    {},
+    1,
+    /newer than/u,
+    "2026.12.1-10",
+    "2026.12.1-10",
+  ],
+  [
+    "rejects an earlier date despite a higher sequence",
+    {},
+    1,
+    /newer than/u,
+    "2026.9.30-10",
+    "2026.10.1-1",
+  ],
+  [
+    "rejects a padded previous version",
+    {},
+    1,
+    /previous version.*expected version/u,
+    "2026.12.1-10",
+    "2026.12.01-9",
   ],
   ...[
+    "0026.1.2-1",
+    "2026.01.2-1",
+    "2026.12.01-1",
+    "2026.01.02-1",
+    "2026.0.1-1",
+    "2026.1.0-1",
     "2026.11.27.01",
     "2026.11.27",
     "2026.11.27-01",
     "2026.11.27-1.2",
     "2026.11.27-0",
+    "2026.11.27-1+build",
+    "2026.11.27-1-preview",
+    "2026.11.27-1\n",
   ].map<PackagingCase>((version) => [
     `rejects version ${version} even when versions match`,
     {},
     1,
-    /\.claude-plugin\/plugin\.json.*expected version in yyyy\.MM\.dd-seq format/u,
+    /\.claude-plugin\/plugin\.json.*expected version in yyyy\.M\.d-seq format/u,
     version,
   ]),
   [
@@ -524,7 +585,14 @@ const cases: PackagingCase[] = [
 
 await Promise.all(
   cases.map(
-    async ([label, changes, status, output, version = plugin.version]) => {
+    async ([
+      label,
+      changes,
+      status,
+      output,
+      version = plugin.version,
+      previousVersion,
+    ]) => {
       await test(label, (context) => {
         const manifest = { ...plugin, version };
         const catalog = {
@@ -569,6 +637,7 @@ await Promise.all(
           [
             path.join(import.meta.dirname, "../scripts/check-packaging.ts"),
             root,
+            ...(previousVersion === undefined ? [] : [previousVersion]),
           ],
           {
             encoding: "utf-8",
