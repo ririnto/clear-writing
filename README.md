@@ -168,6 +168,9 @@ Pad the date fields and start each day's sequence at `1` without leading zeros.
 Run `node scripts/check-packaging.cjs` from the checkout to verify the native manifests, marketplace entries, and shared skill.
 Run `node --test test/check-packaging.test.cjs` to test the check against passing and failing packages.
 Both commands run offline with Node.js 18.13 or later.
+To check Markdown, use the Node.js and pnpm versions specified in `package.json`.
+Run `pnpm install --frozen-lockfile`, then `pnpm run check:markdownlint-cli2`.
+Update Markdown dependencies in the `pnpm-workspace.yaml` catalog and run `pnpm install` to refresh the lockfile.
 
 ## Adjust the result
 

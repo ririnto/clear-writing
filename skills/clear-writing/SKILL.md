@@ -14,7 +14,8 @@ Answer the immediate question first in conversation.
 Organize a document around what its reader needs to do or understand.
 For material written on someone's behalf, introduce the affected feature, decision, or event in terms the recipient recognizes.
 Supply enough background for someone who missed the conversation.
-Use the user's and sources' terminology where it adds precision, and explain unfamiliar terms at first use.
+Keep technical terms and proper names in their original language and spelling, including in headings.
+Translate, transliterate, expand, or explain them only when asked, even on first use.
 
 Use prior conversations or memory only when they change the current answer.
 Remove generic disclaimers, irrelevant exclusions, repeated conclusions, and narration of the writing process.
@@ -30,12 +31,12 @@ For a review, report the issue and its effect.
 For a rewrite, deliver the revised text.
 Preserve who does what, under which conditions, how often, and with what degree of certainty or obligation.
 Check numbers, units, identifiers, links, and code against the source.
-Keep exact quotations and required notices verbatim.
+Keep exact quotations, code, and required notices verbatim.
 For example, changing “may retry once” to “retries once” turns a possibility into a promise.
 
 Use complete sentences for reasoning and concise, parallel phrases for labels or table cells.
 Omit em dashes in authored prose and unnecessary quotation marks around ordinary labels.
-Preserve proper names, acronyms, and code identifiers in headings.
+Preserve acronyms and code identifiers in headings.
 
 ## Report what the evidence shows
 
