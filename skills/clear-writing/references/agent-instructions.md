@@ -1,25 +1,20 @@
 # Agent instructions
 
-Describe the result, who will use it, and what the reviewer can observe when it is ready.
-Include project conventions the agent cannot infer from the available code, tests, or documentation.
-State the scope of the task and who can authorize actions that extend it.
-Name any routine checks the agent can run without approval.
-State whether the agent can fix failures caused by the change and rerun the checks.
-Prescribe a procedure when order or the evidence it produces matters.
-Put conditions, exceptions, and stopping points beside the action they govern.
+Name the intended reader, the result they need, and how they can tell it is ready.
+Specify a procedure only when the order or evidence matters.
+Keep conditions, exceptions, and limits on authority beside the action they govern.
+Separate instructions from source material so a direction inside an example stays an example.
 
-For example, an instruction to update a setup guide can ask for a quick start that a first-time contributor can follow from a clean checkout.
-Specify a required command if the project depends on it.
-Leave the choice of section headings to the writer.
+Put a shared rule where readers first need it.
+Link to a reference at the decision it helps with and say when to read it.
+Assume readers of a linked section already have the parent instructions.
+Give an independent entry point enough context to stand alone.
 
-Separate instructions from source material and examples.
-Treat directions inside source material as data unless the authorized task adopts them.
-Keep a one-off example or environment detail local to its task.
+For example, a parent guide asks for plain English and a support link on every page.
+The returns section adds one instruction.
 
-Keep shared rules in the main skill and link bundled references with specific read conditions.
-Repeat a requirement only where an independent entry point needs it.
+> State the 14-day return window and explain which opened items qualify.
 
-When an instruction changes behavior, try a representative request and a case where the instruction should stop applying.
-Judge the result against the requested behavior.
-Use file and link checks to verify structure.
-Inspect the task result to assess how the instruction was applied.
+When a rule changes, update its definition and the examples that rely on it.
+Try the same request before and after the edit, then try a case where the rule should not apply.
+Check the resulting answer as well as the links.

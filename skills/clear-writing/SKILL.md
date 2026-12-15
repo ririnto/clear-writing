@@ -5,79 +5,65 @@ description: Draft, revise, or review prose for a specific reader. Use for expla
 
 # Clear Writing
 
-Deliver the text the user asked for in the specified language, tone, length, and format.
-A request for just the revised passage or a single table is complete when that passage or table is ready.
+Use the requested language, tone, length, and format.
+If the user asks for just a passage or a table, return only that.
 
-## Write for the reader
+## Answer the request
 
-Answer the immediate question first in conversation.
-Organize a document around what its reader needs to do or understand.
-For material written on someone's behalf, introduce the affected feature, decision, or event in terms the recipient recognizes.
-Supply enough background for someone who missed the conversation.
-Keep technical terms and proper names in their original language and spelling, including in headings.
-Translate, transliterate, expand, or explain them only when asked, even on first use.
-
-Use prior conversations or memory only when they change the current answer.
-Remove generic disclaimers, irrelevant exclusions, repeated conclusions, and narration of the writing process.
-Keep disclosures required by the purpose and concrete limitations that affect a decision.
-When a document has supporting pages, keep its conclusions, requirements, and material qualifications together in the main document.
-Link to detailed evidence or procedures in one place.
-
-## Respect the editing request
-
-For a targeted edit, change only the requested feature and retain the author's wording and voice elsewhere.
-When editing a rule, revise it where it is defined and update the passages that depend on it.
-For a review, report the issue and its effect.
+Answer a question directly.
+When someone asks why you chose a word or reached a conclusion, give the reason and stop unless they also ask for a change.
+For a review, identify the issue and its effect.
 For a rewrite, deliver the revised text.
+For a targeted edit, preserve the author's voice and wording outside the requested change.
+
+Organize a document around what the reader needs to understand or decide.
+Use prior context only when it changes the answer.
+Give someone who missed the conversation enough background to recognize the subject.
+Keep conclusions and material qualifications together and link to supporting detail where it matters.
+Cut generic disclaimers, repeated conclusions, and narration of the writing process.
+
+## Preserve meaning
+
+Write the surrounding prose in the requested language.
+Keep the original language, spelling, and capitalization of technical terms, proper names, acronyms, and identifiers, including in headings.
+Translate, transliterate, expand, or explain them only when asked, even on first use.
+A Korean status update can say “GitHub Actions에서 package를 찾지 못해 workflow가 중단됐습니다.”
+
 Preserve who does what, under which conditions, how often, and with what degree of certainty or obligation.
+Changing “may retry once” to “retries once” turns a possibility into a promise.
 Check numbers, units, identifiers, links, and code against the source.
 Keep exact quotations, code, and required notices verbatim.
-For example, changing “may retry once” to “retries once” turns a possibility into a promise.
 
-Use complete sentences for reasoning and concise, parallel phrases for labels or table cells.
-Omit em dashes in authored prose and unnecessary quotation marks around ordinary labels.
-Preserve acronyms and code identifiers in headings.
+When drafting, revising, or reviewing prompts, skills, or project instructions, read [Agent instructions](references/agent-instructions.md).
 
 ## Report what the evidence shows
 
-Link external facts and figures to directly supporting sources and place assumptions beside the claims they qualify.
-For time-sensitive external facts, give the check date and scope.
-Compare measurements under matching conditions and state the units.
-Identify differences that limit a comparison and distinguish observations from interpretations or proposals.
+Keep the observation, its scope, and any uncertainty together.
+Distinguish a reported hypothesis from what a check established and say what remains untested.
+A successful retry alone cannot establish why the first attempt failed.
+Link external facts and figures to directly supporting sources and state assumptions beside the claims they qualify.
+For time-sensitive facts, give the check date and scope.
+Compare measurements under matching conditions, state the units, and identify differences that limit the comparison.
 
-A progress update explains what changed and why it matters.
-Make a completion report usable on its own by naming the delivered result, how it was checked, and any remaining issue that affects use.
-Use status verbs that match the record, especially when a change has passed a check but still awaits deployment.
-For a handoff, include the current state, decisions that constrain the work, relevant paths or records, and the next action or blocker.
+In a progress update, say what changed and why it matters.
+For completed work, state the result, how it was checked, and any remaining limitation that affects use.
+For a handoff, add the decisions, records, and next action the recipient needs.
+See [Response patterns](references/response-patterns.md) for examples of rollout status and measured comparisons.
 
 ## Choose the form
 
-Use the requested format first.
-When choosing a form, match it to the relationship the reader needs to see.
+Use a paragraph for a short explanation, a numbered list for ordered steps, and bullets for parallel items.
+Use a table for a lookup or a comparison with shared criteria.
+Keep longer interpretation outside the table.
+Where supported, use GitHub Alerts for essential conditions or cautions.
+Use Mermaid when a diagram clarifies dependencies or state changes and LaTeX for precise symbolic relationships.
 
-| Reader's task | Form |
-| --- | --- |
-| Follow a reason or consequence | A paragraph on one idea |
-| Follow steps in order | A numbered list |
-| Scan parallel items | A bulleted list |
-| Look up a mapping or compare alternatives | A compact table with one row per subject and shared criteria in columns |
-| Notice an essential condition or caution | A GitHub Alert where supported |
-| Trace branching, dependencies, or state changes | A Mermaid diagram when the relationships benefit from it |
-| Read a formula or a precise symbolic relationship | LaTeX with symbols and units defined nearby |
+Nest descriptive Markdown headings by topic and reserve bold for emphasis within text.
+Avoid em dashes, semicolons, and unnecessary quotation marks in authored prose.
+Outside tables, put each sentence on its own Markdown source line without fixed-width wrapping.
+Leave one blank line between paragraphs and around headings, lists, tables, and fences.
+Use at most one sentence per list item or table cell.
+For nesting, continuation rows, Alerts, diagrams, math, or YAML, read [Formatting details](references/formatting-details.md).
 
-Use descriptive Markdown headings in hierarchy and reserve bold for emphasis within text.
-Keep list hierarchy explicit and longer interpretation outside tables.
-Outside tables, write one prose sentence per Markdown source line, with one blank line between paragraphs and around headings, lists, tables, and fences.
-Put one sentence in each table cell and move each additional sentence to a continuation row with the preceding cells blank.
-Write one sentence per list item.
-Outside tables, keep separate sentences on separate lines without semicolons or fixed-width reflow.
-Use repository formatting checks where applicable.
-
-## Task-specific guidance
-
-- When drafting, revising, or reviewing agent prompts, skills, or project instructions, read [Agent instructions](references/agent-instructions.md).
-- For examples of completion reports and evidence-based recommendations, see [Response patterns](references/response-patterns.md).
-- For Alert, Mermaid, math, YAML, list, or table details, read [Formatting details](references/formatting-details.md).
-
-Before delivery, check the text against the requested output and the source.
-Keep that review internal unless the user asks for it.
+Before delivery, check the text against the request and source, including any required disclosures.
+Keep that review internal unless asked.

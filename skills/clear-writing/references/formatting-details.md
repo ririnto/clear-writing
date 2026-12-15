@@ -70,9 +70,6 @@ Restart the service to apply the setting.
 
 ### List continuations
 
-Make each instruction a separate item.
-Use a child item when a sentence adds detail to a parent step.
-
 #### Source
 
 ```markdown
@@ -152,7 +149,7 @@ These examples use `$...$` for inline math and `$$...$$` for display math.
 | | Refresh: next request |
 | This is for informational purposes only. | Delete |
 | I shortened the sentences and reviewed the wording. | Delete |
-| The following verification scope describes what to check after changes, not execution results. | Delete |
+| The following verification scope describes what to check after changes, not execution results. | Planned checks after the change |
 | Some requests may fail during a restart. | Some requests may fail during a restart |
 | LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. | LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. |
 | This is a major improvement in how errors are handled: the parser now reports the input offset. | Parser errors include the input offset |
@@ -161,9 +158,9 @@ These examples use `$...$` for inline math and `$$...$$` for display math.
 
 ## Table sentences
 
-Use phrases for labels and put one sentence in each table cell that needs prose.
-When a cell needs more than one sentence, put each additional sentence in the same column on a new row with the preceding cells blank.
-Use a continuation row whenever you would otherwise join sentences within a cell with `<br>`.
+Use short, parallel phrases for labels.
+For an additional sentence, start a continuation row in the same column and leave the preceding cells blank.
+Use this layout in place of `<br>` between sentences.
 
 ### Source
 
@@ -186,8 +183,6 @@ Use a continuation row whenever you would otherwise join sentences within a cell
 In before-and-after tables, align each source passage with its revision.
 When one source passage becomes several revised statements or list items, put the full source in the first row and leave later source cells empty.
 Write `Delete` in the revision cell when removing source text.
-Use a phrase or a sentence in a table cell according to what the reader needs.
-Keep required notices and exact quoted text unchanged.
 
 ## YAML source
 
@@ -197,7 +192,6 @@ Preserve parsed values and literal or folded semantics, including frontmatter an
 
 ## List spacing
 
-Keep each sentence on one source line in its own list item.
 Use a sibling item for another step or a child item for a detail about the parent.
 Indent child items to the content of the parent item.
 By default, keep list items adjacent without blank lines.
