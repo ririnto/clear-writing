@@ -33,6 +33,7 @@ Preserve who does what, under which conditions, how often, and with what degree 
 Changing “may retry once” to “retries once” turns a possibility into a promise.
 Check numbers, units, identifiers, links, and code against the source.
 Keep exact quotations, code, and required notices verbatim.
+For examples of what to keep when shortening a draft, see [Edit without changing scope](references/formatting-details.md#edit-without-changing-scope).
 
 When drafting, revising, or reviewing prompts, skills, or project instructions, read [Agent instructions](references/agent-instructions.md).
 

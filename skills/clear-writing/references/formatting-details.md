@@ -4,9 +4,9 @@
 - [Diagrams](#diagrams)
 - [Math](#math)
 - [Examples](#examples)
-- [Edit without changing scope](#edit-without-changing-scope)
 - [Table sentences](#table-sentences)
 - [Before-and-after tables](#before-and-after-tables)
+  - [Edit without changing scope](#edit-without-changing-scope)
 - [YAML source](#yaml-source)
 - [List spacing](#list-spacing)
 
@@ -141,21 +141,6 @@ These examples use `$...$` for inline math and `$$...$$` for display math.
 | Implication | $P\Rightarrow Q$ | Assumptions under which it holds |
 | Priority | $A\succ B$ | Meaning of the ordering |
 
-## Edit without changing scope
-
-| Draft | Revision |
-| --- | --- |
-| It is important to note that the cache expires after 60 seconds and refreshes on the next request. | Cache TTL: 60 seconds |
-| | Refresh: next request |
-| This is for informational purposes only. | Delete |
-| I shortened the sentences and reviewed the wording. | Delete |
-| The following verification scope describes what to check after changes, not execution results. | Planned checks after the change |
-| Some requests may fail during a restart. | Some requests may fail during a restart |
-| LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. | LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. |
-| This is a major improvement in how errors are handled: the parser now reports the input offset. | Parser errors include the input offset |
-| Verify normal playback and segment looping. | - Verify normal playback |
-| | - Verify segment looping |
-
 ## Table sentences
 
 Use short, parallel phrases for labels.
@@ -183,6 +168,23 @@ Use this layout in place of `<br>` between sentences.
 In before-and-after tables, align each source passage with its revision.
 When one source passage becomes several revised statements or list items, put the full source in the first row and leave later source cells empty.
 Write `Delete` in the revision cell when removing source text.
+
+### Edit without changing scope
+
+In this draft, the informational disclaimer is optional and the license notice is required.
+
+| Draft | Revision |
+| --- | --- |
+| It is important to note that the cache expires after 60 seconds and refreshes on the next request. | The cache expires after 60 seconds. |
+| | The first request after expiration refreshes the cache. |
+| This is for informational purposes only. | Delete |
+| I shortened the sentences and reviewed the wording. | Delete |
+| The following verification scope describes what to check after changes, not execution results. | Planned checks after the change |
+| Some requests may fail during a restart. | Some requests may fail during a restart. |
+| LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. | LICENSE notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. |
+| This is a major improvement in how errors are handled: the parser now reports the input offset. | Parser errors include the input offset. |
+| Verify normal playback and segment looping. | - Verify normal playback |
+| | - Verify segment looping |
 
 ## YAML source
 

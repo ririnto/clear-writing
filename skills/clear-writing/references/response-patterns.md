@@ -2,14 +2,16 @@
 
 ## Report a playback fix
 
-The engineering notes say that a fix for segment looping passed a staging check at normal playback speed.
+The engineering notes report that the loop fix passed a staging check at normal playback speed.
+At the end of the loop, playback returned to the start and continued.
 The production rollout is scheduled for Friday.
-The release team needs the verification result and rollout status.
+
+The release team needs the check result and the production schedule.
 
 > The loop fix passed staging at normal playback speed.
 > Production rollout is scheduled for Friday.
 
-A customer who reported the bug needs to know when the fix will reach them.
+A customer who reported the bug needs to know when to expect the fix.
 
 ### Korean
 
@@ -18,15 +20,15 @@ A customer who reported the bug needs to know when the fix will reach them.
 
 ### English
 
-> We plan to release a fix on Friday for playback stopping at the end of a loop.
-> In staging, we confirmed that playback at normal speed returned to the start of the loop and continued.
+> We plan to release a fix on Friday for the bug that stops playback at the end of a loop.
+> In staging at normal speed, playback returned to the start of the loop and continued.
 
 ## Recommendation supported by a comparison
 
 The team tested both options on the same hardware and input with 16 concurrent requests.
 
-Choose Option B for this workload.
-It meets both limits.
+Choose Option B for this workload because it meets both limits.
+Option A uses less memory but exceeds the latency limit.
 
 $$
 L_{95}\le 70\,\mathrm{ms}
