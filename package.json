@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "^24.22.3"
+    "node": "^24.24.0"
   },
   "scripts": {
     "check": "run-p check:*",
@@ -26,5 +26,5 @@
     "typescript": "catalog:",
     "ultracite": "catalog:"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
