@@ -30,6 +30,5 @@
     "rules/table-separators.ts"
   ],
   "gitignore": true,
-  "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**"]
+  "globs": ["**/*.md"]
 }
