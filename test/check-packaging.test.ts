@@ -622,15 +622,14 @@ await Promise.all(
           ...fixture,
           ...changes,
         })) {
-          if (data === null) {
-            continue;
+          if (data !== null) {
+            const file = path.join(root, relativePath);
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(
+              file,
+              typeof data === "string" ? data : JSON.stringify(data)
+            );
           }
-          const file = path.join(root, relativePath);
-          fs.mkdirSync(path.dirname(file), { recursive: true });
-          fs.writeFileSync(
-            file,
-            typeof data === "string" ? data : JSON.stringify(data)
-          );
         }
         const result = spawnSync(
           process.execPath,
