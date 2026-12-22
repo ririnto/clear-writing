@@ -10,7 +10,8 @@
     "check:markdownlint-cli2": "markdownlint-cli2",
     "check:packaging": "node scripts/check-packaging.ts",
     "check:test": "node --test test/check-packaging.test.ts",
-    "check:typecheck": "tsc",
+    "check:typecheck": "run-p check:typecheck:*",
+    "check:typecheck:typescript": "tsc",
     "check:typescript-scripts": "node scripts/check-typescript-scripts.ts",
     "fix": "ultracite fix \"**/*.ts\""
   },
