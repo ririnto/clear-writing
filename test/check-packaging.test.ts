@@ -394,6 +394,25 @@ const cases: PackagingCase[] = [
     0,
     undefined,
   ],
+  ...['"Draft and revise', "\n  'Draft and revise"].map<PackagingCase>(
+    (value) => [
+      `rejects an unterminated quoted skill description ${JSON.stringify(value)}`,
+      {
+        "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n`,
+      },
+      1,
+      /invalid quoted frontmatter description/u,
+    ]
+  ),
+  [
+    "accepts a quoted skill description spanning lines",
+    {
+      "skills/clear-writing/SKILL.md":
+        '---\nname: clear-writing\ndescription: "Draft prose\n  and revise it."\n---\n',
+    },
+    0,
+    undefined,
+  ],
   [
     "accepts a folded skill description that looks like a block mapping",
     {

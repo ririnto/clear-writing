@@ -118,6 +118,10 @@ const flowText = (value: string) => {
     /^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/u.exec(
       flow
     );
+  assert.ok(
+    quoted !== null || !/^['"]/u.test(flow),
+    `${skill}: invalid quoted frontmatter description.`
+  );
   const content =
     quoted?.groups?.double === undefined
       ? (quoted?.groups?.single?.replaceAll("''", "'") ??
