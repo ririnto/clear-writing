@@ -211,7 +211,10 @@ const checkPackaging = (
       `Expected ${version} to be newer than ${previousVersion}.`
     );
   }
-  const discovered = fs.existsSync(skills) ? findSkills(skills) : [];
+  const discovered =
+    fs.lstatSync(skills, { throwIfNoEntry: false })?.isDirectory() === true
+      ? findSkills(skills)
+      : [];
   const expected = path.join(root, skill);
   assert.ok(
     discovered.length === 1 && discovered[0] === expected,
