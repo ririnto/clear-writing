@@ -666,3 +666,35 @@ await Promise.all(
     }
   )
 );
+
+await test("rejects a skills directory outside the package", (context) => {
+  const fixture = fs.mkdtempSync(
+    path.join(os.tmpdir(), "clear-writing-packaging-")
+  );
+  context.after(() => {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  });
+  const root = path.join(fixture, "package");
+  const external = path.join(fixture, "external-skills");
+  const repository = path.join(import.meta.dirname, "..");
+  fs.mkdirSync(root);
+  for (const directory of [
+    ".claude-plugin",
+    ".codex-plugin",
+    ".agents",
+    ".cursor-plugin",
+  ]) {
+    fs.cpSync(path.join(repository, directory), path.join(root, directory), {
+      recursive: true,
+    });
+  }
+  fs.cpSync(path.join(repository, "skills"), external, { recursive: true });
+  fs.symlinkSync(external, path.join(root, "skills"), "dir");
+  const result = spawnSync(
+    process.execPath,
+    [path.join(repository, "scripts/check-packaging.ts"), root],
+    { encoding: "utf-8" }
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout);
+});
