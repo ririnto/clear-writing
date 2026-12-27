@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
+import { parseDocument } from "yaml";
+
 const name = "clear-writing";
 const skill = "skills/clear-writing/SKILL.md";
 const packages = [
@@ -90,129 +92,36 @@ const readEntry = (root: string, marketplaceFile: string, codex: boolean) => {
   return entry;
 };
 
-const blockText = (groups: Record<string, string>) => {
-  const { style, indicators, body } = groups;
-  const indent = Number(
-    /(?<width>[1-9])/u.exec(indicators)?.groups?.width ??
-      /^(?<spaces> +)(?=[^ \n])/mu.exec(body)?.groups?.spaces.length ??
-      1
-  );
-  let content = body
-    .replace(new RegExp(`^ {0,${indent - 1}}[^ \n][\\s\\S]*`, "mu"), "")
-    .replaceAll(new RegExp(`^ {1,${indent}}`, "gmu"), "");
-  if (!indicators.includes("+")) {
-    content = content.replace(/\n+$/u, indicators.includes("-") ? "" : "\n");
-  }
-  if (style === ">") {
-    content = content.replaceAll(
-      /^(?<line>[^ \t\n][^\n]*)\n(?=\n+[^ \t\n])/gmu,
-      "$<line>"
-    );
-  }
-  return content;
-};
-
-const flowText = (value: string) => {
-  const flow = value.replaceAll(/^[ \t\n]+|[ \t\n]+$/gu, "");
-  const quoted =
-    /^(?:'(?<single>(?:[^']|'')*)'|"(?<double>(?:[^"\\]|\\[\s\S])*)")(?=[ \t\n]*(?:#|$))/u.exec(
-      flow
-    );
-  assert.ok(
-    quoted !== null || !/^['"]/u.test(flow),
-    `${skill}: invalid quoted frontmatter description.`
-  );
-  const content =
-    quoted?.groups?.double === undefined
-      ? (quoted?.groups?.single?.replaceAll("''", "'") ??
-        flow.replaceAll(/(?:^|[ \t]+)#.*$/gmu, "").replace(/[ \t\n]+$/u, ""))
-      : quoted.groups.double
-          .replaceAll(
-            /\\(?:U[\da-fA-F]{8}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[^\n])/gu,
-            "."
-          )
-          .replaceAll(
-            /\\\n(?<blankLines>(?:[ \t]*\n)*)[ \t]*/gu,
-            (
-              _,
-              _blankLines,
-              _offset,
-              _input,
-              { blankLines }: { blankLines: string }
-            ) => ".".repeat(blankLines.split("\n").length - 1)
-          );
-  assert.ok(
-    quoted !== null ||
-      !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:true|True|TRUE|false|False|FALSE|[+-]?[0-9]+)$/u.test(
-        content
-      ),
-    `${skill}: expected frontmatter description text, got a YAML boolean or decimal integer.`
-  );
-  assert.ok(
-    quoted !== null ||
-      !/^[ \t\n]*(?:&[^ \t\n]+[ \t\n]+)?(?:[+-]?(?:(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?|\.(?:inf|Inf|INF))|\.(?:nan|NaN|NAN))$/u.test(
-        content
-      ),
-    `${skill}: expected frontmatter description text, got a YAML float.`
-  );
-  return content
-    .replaceAll(/[ \t]*\n[ \t]*/gu, "\n")
-    .replaceAll(/(?<!\n)\n(?=\n)/gu, "");
-};
-
-const checkDescriptionShape = (frontmatter: string) => {
-  const firstLine =
-    /^description[ \t]*:(?:[ \t\n]|#[^\n]*\n)*(?:[!&][^ \t\n]*[ \t\n](?:[ \t\n]|#[^\n]*\n)*){0,2}(?:(?<!\n)|(?=-[ \t\n]))(?<firstLine>[^ \t\n#][^\n]*)/mu.exec(
-      frontmatter
-    )?.groups?.firstLine ?? "";
-  const marker = /^(?<marker>\[|\{|[?-](?=[ \t]|$))/u.exec(firstLine)?.groups
-    ?.marker;
-  assert.ok(
-    marker === undefined &&
-      !/^(?:(?:"(?:[^"\\]|\\[^\n])*"|'(?:[^']|'')*')[ \t]*|(?!["'|>])(?:(?![ \t]#)[^\n])*?):(?=[ \t]|$)/u.test(
-        firstLine
-      ),
-    `${skill}: expected frontmatter description text, got a YAML ${marker === "[" || marker === "{" ? "flow" : "block"} ${marker === "[" || marker === "-" ? "sequence" : "mapping"}.`
-  );
-};
-
 const checkFrontmatter = (expected: string) => {
-  const frontmatter =
-    /^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/u.exec(
-      fs.readFileSync(expected, "utf-8").replaceAll("\r\n", "\n")
-    )?.groups?.frontmatter ?? "";
-  const names = frontmatter.match(/^name[ \t]*:.*$/gmu) ?? [];
+  const frontmatter = /^---\n(?<frontmatter>[\s\S]*?\n)---(?:\n|$)/u.exec(
+    fs.readFileSync(expected, "utf-8").replaceAll("\r\n", "\n")
+  )?.groups?.frontmatter;
+  assert.ok(frontmatter !== undefined, `${skill}: expected YAML frontmatter.`);
+  let metadata: unknown;
+  try {
+    const document = parseDocument(frontmatter);
+    const diagnostic = document.errors[0] ?? document.warnings[0];
+    if (diagnostic !== undefined) {
+      throw diagnostic;
+    }
+    metadata = document.toJS();
+  } catch (error) {
+    throw new Error(
+      `${skill}: invalid YAML frontmatter. ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error }
+    );
+  }
   assert.ok(
-    names.length === 1 &&
-      /^name[ \t]*:[ \t]+(?:clear-writing|"clear-writing"|'clear-writing')[ \t]*(?:[ \t]+#.*)?$/u.test(
-        names[0]
-      ),
+    isRecord(metadata) && metadata.name === name,
     `${skill}: expected frontmatter name ${name}.`
   );
-  const descriptions = [
-    ...frontmatter.matchAll(
-      /^description[ \t]*:[ \t]*(?<inline>[^\n]*)\n(?<continuation>(?:(?:[ \t]+[^\n]*)?\n)*)/gmu
-    ),
-  ];
-  const { inline = "", continuation = "" } = descriptions.at(0)?.groups ?? {};
-  checkDescriptionShape(frontmatter);
-  const description = inline.trim() || continuation.trim();
+  const { description } = metadata;
   assert.ok(
-    descriptions.length === 1 &&
-      description &&
-      !/^(?:null|~|''|"")(?:[ \t]+#.*)?$/iu.test(description) &&
-      !description.startsWith("#") &&
-      (!/^[|>]/u.test(inline.trim()) || continuation.trim()),
+    typeof description === "string" && description.trim().length > 0,
     `${skill}: expected a non-empty frontmatter description.`
   );
-  const value = `${inline}\n${continuation}`;
-  const block =
-    /^(?:[ \t]*\n)* *(?<style>[|>])(?<indicators>[1-9+-]{0,2})(?:[ \t]+#.*)?[ \t]*\n(?<body>[\s\S]*)$/u.exec(
-      value
-    );
-  const content = block?.groups ? blockText(block.groups) : flowText(value);
   assert.ok(
-    content[Symbol.iterator]().toArray().length <= 1024,
+    description[Symbol.iterator]().toArray().length <= 1024,
     `${skill}: frontmatter description exceeds 1024 characters.`
   );
 };

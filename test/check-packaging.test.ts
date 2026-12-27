@@ -293,7 +293,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription: []\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML flow sequence/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects an indented flow sequence as a skill description",
@@ -302,7 +302,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription:\n  [Draft, revise]\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML flow sequence/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a tagged and anchored flow sequence as a skill description",
@@ -311,7 +311,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription: !!seq &fixture\n# Writing tasks\n  [Draft]\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML flow sequence/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects an indented block sequence as a skill description",
@@ -320,7 +320,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription:\n  - Draft\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML block sequence/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a tagged and anchored indentless block sequence as a skill description",
@@ -329,7 +329,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription: !!seq &fixture\n# Writing tasks\n- Draft\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML block sequence/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "accepts a quoted skill description that looks like a flow sequence",
@@ -347,7 +347,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription: {task: draft}\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML flow mapping/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a tagged and anchored flow mapping as a skill description",
@@ -356,7 +356,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription: !!map &fixture\n  {}\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML flow mapping/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a block mapping as a skill description",
@@ -365,7 +365,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription:\n  task: draft\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML block mapping/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a block mapping with a quoted key as a skill description",
@@ -374,7 +374,7 @@ const cases: PackagingCase[] = [
         '---\nname: clear-writing\ndescription:\n  "task: name": draft\n---\n',
     },
     1,
-    /expected frontmatter description text, got a YAML block mapping/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "rejects a block mapping with an explicit key as a skill description",
@@ -383,7 +383,7 @@ const cases: PackagingCase[] = [
         "---\nname: clear-writing\ndescription:\n  ? task\n  : draft\n---\n",
     },
     1,
-    /expected frontmatter description text, got a YAML block mapping/u,
+    /expected a non-empty frontmatter description/u,
   ],
   [
     "accepts a quoted skill description that looks like a flow mapping",
@@ -401,9 +401,17 @@ const cases: PackagingCase[] = [
         "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n`,
       },
       1,
-      /invalid quoted frontmatter description/u,
+      /invalid YAML frontmatter/u,
     ]
   ),
+  ...["*missing", '"Draft \\q revise"'].map<PackagingCase>((value) => [
+    `rejects invalid YAML frontmatter ${JSON.stringify(value)}`,
+    {
+      "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n`,
+    },
+    1,
+    /invalid YAML frontmatter/u,
+  ]),
   [
     "accepts a quoted skill description spanning lines",
     {
@@ -444,7 +452,7 @@ const cases: PackagingCase[] = [
       "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n`,
     },
     1,
-    /expected frontmatter description text, got a YAML boolean or decimal integer/u,
+    /expected a non-empty frontmatter description/u,
   ]),
   ...[
     '"true"',
@@ -483,7 +491,7 @@ const cases: PackagingCase[] = [
       "skills/clear-writing/SKILL.md": `---\nname: clear-writing\ndescription: ${value}\n---\n`,
     },
     1,
-    /expected frontmatter description text, got a YAML float/u,
+    /expected a non-empty frontmatter description/u,
   ]),
   ...[
     '"1.5"',
