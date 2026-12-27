@@ -213,6 +213,9 @@ catalogs:
     ultracite:
       specifier: ^8.4.2
       version: 8.4.2
+    yaml:
+      specifier: ^2.9.1
+      version: 2.9.1
 
 importers:
 
@@ -248,6 +251,9 @@ importers:
       ultracite:
         specifier: 'catalog:'
         version: 8.4.2(oxfmt@0.84.0)(oxlint@1.99.0)
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
 
 packages:
 
