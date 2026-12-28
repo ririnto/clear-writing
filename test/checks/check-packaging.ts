@@ -150,7 +150,7 @@ const parseRelease = (value: unknown, source: string) => {
 };
 
 const checkPackaging = (
-  directory = path.join(import.meta.dirname, ".."),
+  directory = path.join(import.meta.dirname, "../.."),
   previousVersion?: string
 ): string => {
   const root = path.resolve(directory);

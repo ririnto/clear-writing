@@ -207,11 +207,11 @@ Use the same `yyyy.M.d-seq` version in every host manifest and marketplace entry
 Use a real date without leading zeros in the month, day, or sequence.
 Start each day's sequence at `1` and increment it numerically, so `2026.12.1-10` follows `2026.12.1-9`.
 
-To check that the package is newer, pass its directory and the previous version to the [packaging check](scripts/check-packaging.ts).
+To check that the package is newer, pass its directory and the previous version to the [packaging check](test/checks/check-packaging.ts).
 Replace the example version with the one you last released.
 
 ```sh
-node scripts/check-packaging.ts . 2026.12.1-9
+node test/checks/check-packaging.ts . 2026.12.1-9
 ```
 
 ## Skill structure
