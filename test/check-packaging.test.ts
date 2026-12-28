@@ -649,7 +649,7 @@ await Promise.all(
         const result = spawnSync(
           process.execPath,
           [
-            path.join(import.meta.dirname, "../scripts/check-packaging.ts"),
+            path.join(import.meta.dirname, "checks/check-packaging.ts"),
             root,
             ...(previousVersion === undefined ? [] : [previousVersion]),
           ],
@@ -692,7 +692,7 @@ await test("rejects a skills directory outside the package", (context) => {
   fs.symlinkSync(external, path.join(root, "skills"), "dir");
   const result = spawnSync(
     process.execPath,
-    [path.join(repository, "scripts/check-packaging.ts"), root],
+    [path.join(repository, "test/checks/check-packaging.ts"), root],
     { encoding: "utf-8" }
   );
   assert.ifError(result.error);

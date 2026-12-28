@@ -40,7 +40,7 @@ const files = execFileSync(
 for (const file of new Set(files.split("\0"))) {
   if (file !== "" && !Object.hasOwn(allowlist, file)) {
     process.stderr.write(
-      `${JSON.stringify(file)}: use a TypeScript script or record the reason in scripts/typescript-script-allowlist.json.\n`
+      `${JSON.stringify(file)}: use a TypeScript script or record the reason in test/checks/typescript-script-allowlist.json.\n`
     );
     process.exitCode = 1;
   }
