@@ -201,15 +201,6 @@ To apply automatic fixes to TypeScript files, run `pnpm fix` and review the diff
 
 To update development dependencies, edit the [pnpm catalog](pnpm-workspace.yaml) and run `pnpm install` to refresh the lockfile.
 
-### Check a package offline
-
-With Node.js alone, check the manifests, marketplace entries, and shared skill, then run the packaging tests.
-
-```sh
-node scripts/check-packaging.ts
-node --test test/check-packaging.test.ts
-```
-
 ### Compare release versions
 
 Use the same `yyyy.M.d-seq` version in every host manifest and marketplace entry.
