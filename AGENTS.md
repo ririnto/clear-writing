@@ -6,6 +6,7 @@ Document workflows, reasons, and non-obvious contracts instead of duplicating va
 Keep code self-explanatory and omit redundant comments.
 Preserve mandatory notices, non-obvious safety constraints, and actual security or output contracts.
 
-Use the standalone portable root manifest for supported clients and preserve native fallback manifests for other hosts.
+Use the standalone portable root manifest for supported clients.
+Add native configuration only when actual host behavior requires it.
 Keep release identities synchronized and verify skill discovery in isolated installed packages.
 Keep the skill independent of all other plugins.

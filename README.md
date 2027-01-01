@@ -203,7 +203,7 @@ To update development dependencies, edit the [pnpm catalog](pnpm-workspace.yaml)
 
 ### Compare release versions
 
-Use the same `yyyy.M.d-seq` version in every host manifest and marketplace entry.
+Use the same `yyyy.M.d-seq` version in the portable manifest, Cursor fallback, and marketplace entries.
 Use a real date without leading zeros in the month, day, or sequence.
 Start each day's sequence at `1` and increment it numerically, so `2026.12.1-10` follows `2026.12.1-9`.
 

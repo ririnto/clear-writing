@@ -29,7 +29,7 @@ const cases: PackagingCase[] = [
   ],
   [
     "rejects an empty list of skill paths",
-    { ".claude-plugin/plugin.json": { ...plugin, skills: [] } },
+    { ".cursor-plugin/plugin.json": { ...plugin, skills: [] } },
     1,
     /shared skills directory/u,
   ],
@@ -49,7 +49,7 @@ const cases: PackagingCase[] = [
     `rejects nonexistent calendar date in ${version} even when versions match`,
     {},
     1,
-    /\.claude-plugin\/plugin\.json.*expected a real calendar date/u,
+    /plugin\.json.*expected a real calendar date/u,
     version,
   ]),
   ["accepts a single-digit month and day", {}, 0, undefined, "2026.1.2-1"],
@@ -121,30 +121,19 @@ const cases: PackagingCase[] = [
     `rejects version ${version} even when versions match`,
     {},
     1,
-    /\.claude-plugin\/plugin\.json.*expected version in yyyy\.M\.d-seq format/u,
+    /plugin\.json.*expected version in yyyy\.M\.d-seq format/u,
     version,
   ]),
   [
     "rejects a version mismatch",
     {
-      ".codex-plugin/plugin.json": {
+      ".cursor-plugin/plugin.json": {
         ...plugin,
         version: "2026.11.27-2",
-        skills: "./skills/",
-      },
-      ".agents/plugins/marketplace.json": {
-        ...marketplace,
-        plugins: [
-          {
-            ...plugin,
-            version: "2026.11.27-2",
-            source: { source: "local", path: "./" },
-          },
-        ],
       },
     },
     1,
-    /\.codex-plugin\/plugin\.json.*expected version 2026\.11\.27-1/u,
+    /\.cursor-plugin\/plugin\.json.*expected version 2026\.11\.27-1/u,
   ],
   [
     "rejects a different plugin name",
@@ -188,7 +177,7 @@ const cases: PackagingCase[] = [
     /\.claude-plugin\/marketplace\.json.*repository root/u,
   ],
   [
-    "rejects a conflicting Claude marketplace skills override",
+    "rejects a shared marketplace skills override",
     {
       ".claude-plugin/marketplace.json": {
         ...marketplace,
@@ -198,7 +187,7 @@ const cases: PackagingCase[] = [
       },
     },
     1,
-    /\.claude-plugin\/marketplace\.json.*skills override requires strict mode/u,
+    /\.claude-plugin\/marketplace\.json.*skill discovery belongs to the plugin package/u,
   ],
   [
     "rejects a Cursor prefix that moves the package",
@@ -210,19 +199,6 @@ const cases: PackagingCase[] = [
     },
     1,
     /\.cursor-plugin\/marketplace\.json.*repository root/u,
-  ],
-  [
-    "rejects a non-local Codex marketplace source",
-    {
-      ".agents/plugins/marketplace.json": {
-        ...marketplace,
-        plugins: [
-          { name: "clear-writing", source: { source: "git", path: "./" } },
-        ],
-      },
-    },
-    1,
-    /\.agents\/plugins\/marketplace\.json.*local plugin/u,
   ],
   [
     "rejects a stale marketplace entry version",
@@ -245,14 +221,6 @@ const cases: PackagingCase[] = [
     },
     1,
     /\.cursor-plugin\/marketplace\.json.*expected entry version 2026\.11\.27-1/u,
-  ],
-  [
-    "rejects a Codex skills path that hides the packaged skill",
-    {
-      ".codex-plugin/plugin.json": { ...plugin, skills: "./missing" },
-    },
-    1,
-    /\.codex-plugin\/plugin\.json.*shared skills directory/u,
   ],
   [
     "rejects a missing skill",
@@ -620,13 +588,7 @@ await Promise.all(
             $schema:
               "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
           },
-          ".claude-plugin/plugin.json": manifest,
           ".claude-plugin/marketplace.json": catalog,
-          ".codex-plugin/plugin.json": { ...manifest, skills: "./skills/" },
-          ".agents/plugins/marketplace.json": {
-            ...catalog,
-            plugins: [{ ...manifest, source: { source: "local", path: "./" } }],
-          },
           ".cursor-plugin/plugin.json": manifest,
           ".cursor-plugin/marketplace.json": catalog,
           "skills/clear-writing/SKILL.md":
@@ -683,12 +645,7 @@ await test("rejects a skills directory outside the package", (context) => {
   const external = path.join(fixture, "external-skills");
   const repository = path.join(import.meta.dirname, "..");
   fs.mkdirSync(root);
-  for (const directory of [
-    ".claude-plugin",
-    ".codex-plugin",
-    ".agents",
-    ".cursor-plugin",
-  ]) {
+  for (const directory of [".claude-plugin", ".cursor-plugin"]) {
     fs.cpSync(path.join(repository, directory), path.join(root, directory), {
       recursive: true,
     });
