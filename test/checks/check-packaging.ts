@@ -6,10 +6,9 @@ import { parseDocument } from "yaml";
 
 const name = "clear-writing";
 const skill = "skills/clear-writing/SKILL.md";
-const packages = [
-  [".claude-plugin/marketplace.json", ".claude-plugin/plugin.json", "claude"],
-  [".agents/plugins/marketplace.json", ".codex-plugin/plugin.json", "codex"],
-  [".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json"],
+const marketplaces = [
+  ".claude-plugin/marketplace.json",
+  ".cursor-plugin/marketplace.json",
 ] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -56,7 +55,7 @@ const validSkills = (value: unknown, root: string) => {
   );
 };
 
-const readEntry = (root: string, marketplaceFile: string, codex: boolean) => {
+const readEntry = (root: string, marketplaceFile: string) => {
   const marketplace = readJson(path.join(root, marketplaceFile));
   assert.ok(
     marketplace?.name === name,
@@ -74,15 +73,12 @@ const readEntry = (root: string, marketplaceFile: string, codex: boolean) => {
     `${marketplaceFile}: expected one ${name} entry.`
   );
   const [entry] = entries;
-  const local = isRecord(entry.source) ? entry.source : null;
-  const source = codex ? local?.path : entry.source;
-  const prefix =
-    !codex && isRecord(marketplace.metadata)
-      ? (marketplace.metadata.pluginRoot ?? ".")
-      : ".";
+  const { source } = entry;
+  const prefix = isRecord(marketplace.metadata)
+    ? (marketplace.metadata.pluginRoot ?? ".")
+    : ".";
   assert.ok(
     isLocalPath(source) &&
-      (!codex || local?.source === "local") &&
       typeof prefix === "string" &&
       !path.isAbsolute(prefix) &&
       !prefix.split("/").includes("..") &&
@@ -167,41 +163,6 @@ const checkPackaging = (
     );
   }
   const skills = path.join(root, "skills");
-  const versions = packages.map(([marketplaceFile, manifestFile, format]) => {
-    const entry = readEntry(root, marketplaceFile, format === "codex");
-    const manifest = readJson(path.join(root, manifestFile));
-    assert.ok(
-      manifest?.name === name,
-      `${manifestFile}: expected plugin name ${name}.`
-    );
-    const release = parseRelease(manifest.version, manifestFile);
-    const { version } = release;
-    assert.ok(
-      entry.version === version,
-      `${marketplaceFile}: expected entry version ${version}, got ${String(entry.version)}.`
-    );
-    assert.ok(
-      format !== "claude" ||
-        entry.strict !== false ||
-        entry.skills === undefined,
-      `${marketplaceFile}: a skills override requires strict mode with the native Claude manifest.`
-    );
-    assert.ok(
-      (format !== "codex" || typeof manifest.skills === "string") &&
-        [manifest.skills, entry.skills].every((value) =>
-          validSkills(value, root)
-        ),
-      `${manifestFile} and ${marketplaceFile}: skills must resolve to the shared skills directory.`
-    );
-    return { manifestFile, ...release };
-  });
-  const [{ version, day, sequence }] = versions;
-  for (const manifest of versions.slice(1)) {
-    assert.ok(
-      manifest.version === version,
-      `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`
-    );
-  }
   const portable = readJson(path.join(root, "plugin.json"));
   assert.ok(
     portable?.name === name &&
@@ -209,11 +170,36 @@ const checkPackaging = (
         "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "plugin.json: expected the supported portable Agent Plugins manifest."
   );
-  const portableRelease = parseRelease(portable.version, "plugin.json");
-  assert.ok(
-    portableRelease.version === version,
-    `plugin.json: expected version ${version}, got ${portableRelease.version}.`
+  const { version, day, sequence } = parseRelease(
+    portable.version,
+    "plugin.json"
   );
+  const cursorManifestFile = ".cursor-plugin/plugin.json";
+  const cursor = readJson(path.join(root, cursorManifestFile));
+  assert.ok(
+    cursor?.name === name,
+    `${cursorManifestFile}: expected plugin name ${name}.`
+  );
+  const cursorRelease = parseRelease(cursor.version, cursorManifestFile);
+  assert.ok(
+    cursorRelease.version === version,
+    `${cursorManifestFile}: expected version ${version}, got ${cursorRelease.version}.`
+  );
+  assert.ok(
+    validSkills(cursor.skills, root),
+    `${cursorManifestFile}: skills must resolve to the shared skills directory.`
+  );
+  for (const marketplaceFile of marketplaces) {
+    const entry = readEntry(root, marketplaceFile);
+    assert.ok(
+      entry.version === version,
+      `${marketplaceFile}: expected entry version ${version}, got ${String(entry.version)}.`
+    );
+    assert.ok(
+      entry.skills === undefined,
+      `${marketplaceFile}: skill discovery belongs to the plugin package.`
+    );
+  }
   if (previousVersion !== undefined) {
     const previous = parseRelease(previousVersion, "previous version");
     assert.ok(
