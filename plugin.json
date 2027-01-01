@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clear-writing",
+  "version": "2027.1.1-1",
+  "description": "Clear, relevant writing with readable Markdown, dependency diagrams, and precise mathematical relationships.",
+  "author": {
+    "name": "HAKJAE LEE"
+  },
+  "keywords": ["writing", "editing", "markdown", "mermaid", "latex"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Other",
+        "defaultPrompt": [
+          "Apply Clear Writing to this response.",
+          "Revise this draft for clarity, relevance, and readable formatting."
+        ],
+        "developerName": "HAKJAE LEE",
+        "displayName": "Clear Writing",
+        "longDescription": "Draft and revise responses, documents, recommendations, progress updates, and handoffs. Apply meaningful headings and lists, GitHub Alerts with explicit paragraph spacing, Mermaid dependency graphs, and LaTeX. Preserve factual scope and remove irrelevant context and filler.",
+        "shortDescription": "Clear, readable writing"
+      }
+    }
+  }
+}

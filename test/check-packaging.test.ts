@@ -155,10 +155,10 @@ const cases: PackagingCase[] = [
     /\.cursor-plugin\/plugin\.json.*expected plugin name/u,
   ],
   [
-    "rejects a restored root manifest",
+    "rejects a root manifest without a recognized portable schema",
     { "plugin.json": plugin },
     1,
-    /Remove plugin\.json/u,
+    /plugin\.json.*supported portable Agent Plugins manifest/u,
   ],
   [
     "rejects a higher-priority Copilot manifest",
@@ -615,6 +615,11 @@ await Promise.all(
           plugins: [{ ...manifest, source: "./" }],
         };
         const fixture = {
+          "plugin.json": {
+            ...manifest,
+            $schema:
+              "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+          },
           ".claude-plugin/plugin.json": manifest,
           ".claude-plugin/marketplace.json": catalog,
           ".codex-plugin/plugin.json": { ...manifest, skills: "./skills/" },
@@ -688,6 +693,10 @@ await test("rejects a skills directory outside the package", (context) => {
       recursive: true,
     });
   }
+  fs.copyFileSync(
+    path.join(repository, "plugin.json"),
+    path.join(root, "plugin.json")
+  );
   fs.cpSync(path.join(repository, "skills"), external, { recursive: true });
   fs.symlinkSync(external, path.join(root, "skills"), "dir");
   const result = spawnSync(

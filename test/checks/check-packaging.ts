@@ -155,7 +155,6 @@ const checkPackaging = (
 ): string => {
   const root = path.resolve(directory);
   for (const file of [
-    "plugin.json",
     "marketplace.json",
     ".plugin/plugin.json",
     ".plugin/marketplace.json",
@@ -203,6 +202,18 @@ const checkPackaging = (
       `${manifest.manifestFile}: expected version ${version}, got ${manifest.version}.`
     );
   }
+  const portable = readJson(path.join(root, "plugin.json"));
+  assert.ok(
+    portable?.name === name &&
+      portable.$schema ===
+        "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    "plugin.json: expected the supported portable Agent Plugins manifest."
+  );
+  const portableRelease = parseRelease(portable.version, "plugin.json");
+  assert.ok(
+    portableRelease.version === version,
+    `plugin.json: expected version ${version}, got ${portableRelease.version}.`
+  );
   if (previousVersion !== undefined) {
     const previous = parseRelease(previousVersion, "previous version");
     assert.ok(
